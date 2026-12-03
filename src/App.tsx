@@ -35,16 +35,17 @@ import { formatDateTime } from './utils/formatTime'
 import { getWorkspaceDate } from './utils/getWorkspaceDate'
 
 type Theme =
-  | 'classic-night'
-  | 'classic-day'
-  | 'midnight-blue'
-  | 'forest'
-  | 'warm-sand'
-  | 'plum-night'
-  | 'ocean-teal'
-  | 'slate'
-  | 'lavender-mist'
-  | 'sage-light'
+  | 'black-sesame'
+  | 'blueberry'
+  | 'mung-bean'
+  | 'mulberry'
+  | 'milkfish'
+  | 'milk'
+  | 'milk-tea'
+  | 'matcha'
+  | 'taro'
+  | 'capybara'
+  | 'taiwan'
 
 const THEME_KEY = 'workspaceTheme'
 
@@ -161,20 +162,21 @@ function App() {
     const saved = localStorage.getItem(THEME_KEY)
 
     if (
-      saved === 'classic-day' ||
-      saved === 'midnight-blue' ||
-      saved === 'forest' ||
-      saved === 'warm-sand' ||
-      saved === 'plum-night' ||
-      saved === 'ocean-teal' ||
-      saved === 'slate' ||
-      saved === 'lavender-mist' ||
-      saved === 'sage-light'
+      saved === 'black-sesame' ||
+      saved === 'blueberry' ||
+      saved === 'mung-bean' ||
+      saved === 'mulberry' ||
+      saved === 'milkfish' ||
+      saved === 'milk' ||
+      saved === 'milk-tea' ||
+      saved === 'matcha' ||
+      saved === 'taro' ||
+      saved === 'capybara'
     ) {
       return saved
     }
 
-    return 'classic-night'
+    return 'black-sesame'
   })
 
   // Font State
