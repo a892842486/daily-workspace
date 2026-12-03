@@ -8,16 +8,17 @@ export const HIDE_STOPWATCH_KEY = 'hideStopwatch'
 export const HIDE_COUNTDOWN_KEY = 'hideCountdown'
 
 type Theme =
-  | 'classic-night'
-  | 'classic-day'
-  | 'midnight-blue'
-  | 'forest'
-  | 'warm-sand'
-  | 'plum-night'
-  | 'ocean-teal'
-  | 'slate'
-  | 'lavender-mist'
-  | 'sage-light'
+  | 'black-sesame'
+  | 'blueberry'
+  | 'mung-bean'
+  | 'mulberry'
+  | 'milkfish'
+  | 'milk'
+  | 'milk-tea'
+  | 'matcha'
+  | 'taro'
+  | 'capybara'
+  | 'taiwan'
 
 type Font =
   | 'system'
@@ -44,17 +45,21 @@ type Props = {
   onFontChange: (font: Font) => void
 }
 
-const themes: { id: Theme; color: string; name: string }[] = [
-  { id: 'classic-night', color: '#22252a', name: 'Classic Night' },
-  { id: 'midnight-blue', color: '#243447', name: 'Midnight Blue' },
-  { id: 'forest', color: '#293a30', name: 'Forest' },
-  { id: 'plum-night', color: '#302a3b', name: 'Plum Night' },
-  { id: 'ocean-teal', color: '#283a3a', name: 'Ocean Teal' },
-  { id: 'slate', color: '#353b44', name: 'Slate' },
-  { id: 'warm-sand', color: '#e8ddd2', name: 'Warm Sand' },
-  { id: 'sage-light', color: '#dfe9df', name: 'Sage Light' },
-  { id: 'lavender-mist', color: '#e5dfef', name: 'Lavender Mist' },
-  { id: 'classic-day', color: '#e6e8ec', name: 'Classic Day' },
+const themes: { id: Theme; color: string; name: string; image?: string }[] = [
+  // 暗色主題
+  { id: 'black-sesame', color: '#22252a', name: '黑芝麻' },
+  { id: 'blueberry', color: '#1b202c', name: '藍莓' },
+  { id: 'mung-bean', color: '#20231f', name: '綠豆' },
+  { id: 'mulberry', color: '#1c1920', name: '桑葚' },
+  { id: 'milkfish', color: '#fcf8f1', name: '台南虱目魚', image: '/images/tainan-milkfish-avatar.webp' },
+
+  // 亮色主題
+  { id: 'milk', color: '#fbfaf6', name: '牛奶' },
+  { id: 'milk-tea', color: '#faf6f0', name: '奶茶' },
+  { id: 'matcha', color: '#f8faf3', name: '抹茶' },
+  { id: 'taro', color: '#faf7fb', name: '芋頭' },
+  { id: 'capybara', color: '#fcf8f1', name: '水豚君', image: '/images/capybara-avatar.webp' },
+  { id: 'taiwan', color: '#fcf8f1', name: '台灣', image: '/images/taiwan-avatar.webp' },
 ]
 
 const fonts: { id: Font; name: string; family: string }[] = [
@@ -166,10 +171,15 @@ export default function Settings({
 
         {/* 外觀設定 */}
         <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="mb-3 font-medium">外觀</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-medium">外觀</h2>
+            <span className="text-sm font-medium text-text-secondary">
+              {themes.find(item => item.id === theme)?.name}
+            </span>
+          </div>
 
           <div className="grid grid-cols-5 gap-3">
-            {themes.map(({ id, color, name }) => (
+            {themes.map(({ id, color, name, image }) => (
               <button
                 key={id}
                 type="button"
@@ -177,14 +187,27 @@ export default function Settings({
                 aria-label={name}
                 aria-pressed={theme === id}
                 onClick={() => onThemeChange(id)}
-                className={`aspect-square rounded-lg border-2 transition-all ${theme === id
+                className={`relative aspect-square overflow-hidden rounded-lg border-2 transition-all ${theme === id
                   ? 'border-accent ring-2 ring-accent ring-offset-2 ring-offset-background'
                   : 'border-border hover:border-accent'
                   }`}
                 style={{ backgroundColor: color }}
               >
+                {image && (
+                  <img
+                    src={image}
+                    alt={name}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+
                 {theme === id && (
-                  <span className="flex h-full items-center justify-center text-lg font-bold text-white drop-shadow">
+                  <span
+                    className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['milkfish', 'milk', 'milk-tea', 'matcha', 'taro', 'capybara'].includes(id)
+                      ? 'text-black'
+                      : 'text-white'
+                      }`}
+                  >
                     ✓
                   </span>
                 )}

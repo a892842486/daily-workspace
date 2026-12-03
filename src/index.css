@@ -1,63 +1,55 @@
-
 @import "tailwindcss";
 
 @font-face {
   font-family: "Noto Sans TC";
-  src: url("/fonts/noto-sans-tc/NotoSansCJKtc-VF.otf")
-    format("opentype");
+  src: url("/fonts/noto-sans-tc/NotoSansCJKtc-VF.otf") format("opentype");
   font-weight: 100 900;
 }
 
 @font-face {
   font-family: "Noto Serif TC";
-  src: url("/fonts/noto-serif-tc/NotoSerifCJKtc-VF.otf")
-    format("opentype");
+  src: url("/fonts/noto-serif-tc/NotoSerifCJKtc-VF.otf") format("opentype");
   font-weight: 100 900;
 }
 
 @font-face {
   font-family: "Open Huninn";
-  src: url("/fonts/open-huninn/jf-openhuninn-2.1.ttf")
-    format("truetype");
+  src: url("/fonts/open-huninn/jf-openhuninn-2.1.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "GenSenRounded";
-  src: url("/fonts/gensen-rounded/GenSenRounded2TW-M.otf")
-    format("opentype");
+  src: url("/fonts/gensen-rounded/GenSenRounded2TW-M.otf") format("opentype");
 }
 
 @font-face {
   font-family: "Iansui";
-  src: url("/fonts/iansui/Iansui-Regular.ttf")
-    format("truetype");
+  src: url("/fonts/iansui/Iansui-Regular.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "JasonHandwriting1";
-  src: url("/fonts/jason-handwriting/JasonHandwriting1.ttf")
-    format("truetype");
+  src: url("/fonts/jason-handwriting/JasonHandwriting1.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "JasonHandwriting6";
-  src: url("/fonts/jason-handwriting/JasonHandwriting6.ttf")
-    format("truetype");
+  src: url("/fonts/jason-handwriting/JasonHandwriting6.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "JasonHandwriting7";
-  src: url("/fonts/jason-handwriting/JasonHandwriting7.ttf")
-    format("truetype");
+  src: url("/fonts/jason-handwriting/JasonHandwriting7.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "ChenYuLuoyan";
-  src: url("/fonts/chenyuluoyan/ChenYuluoyan-Thin-Monospaced.ttf")
-    format("truetype");
+  src: url("/fonts/chenyuluoyan/ChenYuluoyan-Thin-Monospaced.ttf") format("truetype");
 }
 
-:root {
+/* 01. 黑芝麻 */
+:root,
+[data-theme="black-sesame"] {
   color-scheme: dark;
 
   --background: #17191d;
@@ -72,139 +64,224 @@
   --danger: #d98989;
 }
 
-[data-theme="classic-day"] {
+/* 02. 藍莓 */
+[data-theme="blueberry"] {
+  color-scheme: dark;
+
+  --background: #11151d;
+  --surface: #1b202c;
+  --surface-secondary: #282e3b;
+  --border: #394151;
+  --text-primary: #dce0e8;
+  --text-secondary: #aab3c3;
+  --primary: #7889a7;
+  --accent: #9ba5bb;
+  --success: #8eae9d;
+  --danger: #c9828b;
+}
+
+/* 03. 綠豆 */
+[data-theme="mung-bean"] {
+  color-scheme: dark;
+
+  --background: #151715;
+  --surface: #20231f;
+  --surface-secondary: #2b2f29;
+  --border: #3a4037;
+  --text-primary: #dfe3dc;
+  --text-secondary: #adb5a8;
+  --primary: #899783;
+  --accent: #a5aa9e;
+  --success: #8da18f;
+  --danger: #c9827c;
+}
+
+/* 04. 桑葚 */
+[data-theme="mulberry"] {
+  color-scheme: dark;
+
+  --background: #121116;
+  --surface: #1c1920;
+  --surface-secondary: #29252f;
+  --border: #39343f;
+  --text-primary: #e2dfe6;
+  --text-secondary: #b6aebd;
+  --primary: #93869f;
+  --accent: #a398ad;
+  --success: #8fa497;
+  --danger: #c9828b;
+}
+
+/* 05. 台南虱目魚 */
+[data-theme="milkfish"] {
   color-scheme: light;
 
-  --background: #f4f5f7;
-  --surface: #ffffff;
-  --surface-secondary: #e6e8ec;
-  --border: #dde0e5;
-  --text-primary: #24272d;
-  --text-secondary: #525965;
-  --primary: #343a43;
-  --accent: #526a89;
-  --success: #397a57;
-  --danger: #b94d4d;
+  --background: #f8efe2;
+  --surface: #fff9f0;
+  --surface-secondary: #eee0ce;
+  --border: #dfc9b0;
+  --text-primary: #594333;
+  --text-secondary: #92765e;
+  --primary: #a47750;
+  --accent: #d49b6e;
+  --success: #829477;
+  --danger: #c77e72;
+
+  position: relative;
+  isolation: isolate;
 }
 
-[data-theme="midnight-blue"] {
-  color-scheme: dark;
+[data-theme="milkfish"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 
-  --background: #172330;
-  --surface: #243447;
-  --surface-secondary: #34485d;
-  --border: #3d5065;
-  --text-primary: #e5edf6;
-  --text-secondary: #a8bfd7;
-  --primary: #d5e2f0;
-  --accent: #7da9d6;
-  --success: #91b8a5;
-  --danger: #d98e95;
+  background-image:
+    linear-gradient(rgba(248, 239, 226, 0.78),
+      rgba(248, 239, 226, 0.78)),
+    url('/images/tainan_milkfish-pattern.webp');
+
+  background-size: auto, auto;
+  background-repeat: no-repeat;
+  background-position: left top;
 }
 
-[data-theme="forest"] {
-  color-scheme: dark;
-
-  --background: #1d2923;
-  --surface: #293a30;
-  --surface-secondary: #35483c;
-  --border: #3c5043;
-  --text-primary: #e5eee7;
-  --text-secondary: #b5c9ba;
-  --primary: #d6e4da;
-  --accent: #91b69b;
-  --success: #83b69a;
-  --danger: #d08b83;
-}
-
-[data-theme="warm-sand"] {
+/* 06. 牛奶 */
+[data-theme="milk"] {
   color-scheme: light;
 
-  --background: #f5eee9;
-  --surface: #fffaf5;
-  --surface-secondary: #e8ddd2;
-  --border: #e3d5ca;
-  --text-primary: #49382f;
-  --text-secondary: #8c7666;
-  --primary: #5c4638;
-  --accent: #9b7257;
-  --success: #54816b;
-  --danger: #b85f58;
-}
-
-[data-theme="plum-night"] {
-  color-scheme: dark;
-
-  --background: #24202d;
-  --surface: #302a3b;
-  --surface-secondary: #3d354a;
-  --border: #494155;
-  --text-primary: #ece6f2;
-  --text-secondary: #c0b2d0;
-  --primary: #e1d8eb;
-  --accent: #b39acb;
-  --success: #91b69f;
-  --danger: #d58b9b;
-}
-
-[data-theme="ocean-teal"] {
-  color-scheme: dark;
-
-  --background: #1d2c2c;
-  --surface: #283a3a;
-  --surface-secondary: #354949;
-  --border: #405555;
-  --text-primary: #e0ece9;
-  --text-secondary: #aec9c5;
-  --primary: #d5e5e2;
-  --accent: #82b9b3;
-  --success: #89b6a0;
-  --danger: #d58c8c;
-}
-
-[data-theme="slate"] {
-  color-scheme: dark;
-
-  --background: #2b3038;
-  --surface: #353b44;
-  --surface-secondary: #424953;
-  --border: #4d5661;
-  --text-primary: #e5e9ef;
-  --text-secondary: #b5bdca;
-  --primary: #d9e0e9;
-  --accent: #9aafc7;
-  --success: #8fb5a0;
-  --danger: #d68e91;
-}
-
-[data-theme="lavender-mist"] {
-  color-scheme: light;
-
-  --background: #f0edf6;
-  --surface: #faf8ff;
-  --surface-secondary: #e5dfef;
-  --border: #d9d1e5;
-  --text-primary: #453b58;
-  --text-secondary: #81728f;
-  --primary: #514363;
-  --accent: #8873ad;
-  --success: #55816c;
-  --danger: #b96070;
-}
-
-[data-theme="sage-light"] {
-  color-scheme: light;
-
-  --background: #edf3ed;
-  --surface: #f9fcf8;
-  --surface-secondary: #dfe9df;
-  --border: #d0ddd0;
-  --text-primary: #405849;
-  --text-secondary: #778b79;
-  --primary: #435b49;
-  --accent: #789b80;
-  --success: #477b5d;
+  --background: #f2f1ed;
+  --surface: #fbfaf6;
+  --surface-secondary: #e8e7e1;
+  --border: #ddddd5;
+  --text-primary: #343631;
+  --text-secondary: #74766f;
+  --primary: #454840;
+  --accent: #85877f;
+  --success: #62816b;
   --danger: #b86660;
+}
+
+/* 07. 奶茶 */
+[data-theme="milk-tea"] {
+  color-scheme: light;
+
+  --background: #f3ede6;
+  --surface: #faf6f0;
+  --surface-secondary: #e8ddd1;
+  --border: #dfd1c3;
+  --text-primary: #493c32;
+  --text-secondary: #887668;
+  --primary: #5b493b;
+  --accent: #a18469;
+  --success: #68816c;
+  --danger: #b96f67;
+}
+
+/* 08. 抹茶 */
+[data-theme="matcha"] {
+  color-scheme: light;
+
+  --background: #edf0e7;
+  --surface: #f8faf3;
+  --surface-secondary: #dfe5d5;
+  --border: #d0d9c5;
+  --text-primary: #414c3c;
+  --text-secondary: #78836d;
+  --primary: #4b5944;
+  --accent: #829477;
+  --success: #5e8061;
+  --danger: #b86660;
+}
+
+/* 09. 芋頭 */
+[data-theme="taro"] {
+  color-scheme: light;
+
+  --background: #f0ecf2;
+  --surface: #faf7fb;
+  --surface-secondary: #e5dce9;
+  --border: #d9cedf;
+  --text-primary: #4c4255;
+  --text-secondary: #85778f;
+  --primary: #584a62;
+  --accent: #9785a5;
+  --success: #68816c;
+  --danger: #b86670;
+}
+
+/* 10. 水豚君 */
+[data-theme="capybara"] {
+  color-scheme: light;
+
+  --background: #f5eee3;
+  --surface: #fcf8f1;
+  --surface-secondary: #eee1d1;
+  --border: #e2d0bd;
+  --text-primary: #514033;
+  --text-secondary: #927b68;
+  --primary: #806047;
+  --accent: #bd956e;
+  --success: #829276;
+  --danger: #bd7770;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="capybara"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(245, 238, 227, 0.78),
+      rgba(245, 238, 227, 0.78)),
+    url('/images/capybara-pattern.webp');
+
+  background-size: auto, auto;
+  background-repeat: repeat;
+  background-position: left top;
+}
+
+/* 11. 台灣 */
+[data-theme="taiwan"] {
+  color-scheme: light;
+
+  --background: #f5eee2;
+  --surface: #fcf8ef;
+  --surface-secondary: #e9e8d4;
+  --border: #d9cbb1;
+  --text-primary: #514535;
+  --text-secondary: #8b8069;
+  --primary: #788b62;
+  --accent: #b18b63;
+  --success: #82976c;
+  --danger: #c77e72;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="taiwan"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(245, 238, 227, 0.78),
+      rgba(245, 238, 227, 0.78)),
+    url('/images/taiwan-pattern.webp');
+
+  background-size: auto, auto;
+  background-repeat: repeat;
+  background-position: left top;
 }
 
 @theme inline {
