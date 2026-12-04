@@ -215,9 +215,9 @@ export default function Settings({
 
                 {theme === id && (
                   <span
-                    className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['milkfish', 'milk', 'milk-tea', 'matcha', 'taro', 'capybara'].includes(id)
-                      ? 'text-black'
-                      : 'text-white'
+                    className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['shao-xiancao', 'black-sesame', 'blueberry', 'mung-bean', 'mulberry'].includes(id)
+                        ? 'text-white'
+                        : 'text-black'
                       }`}
                   >
                     ✓
