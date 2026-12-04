@@ -8,17 +8,21 @@ export const HIDE_STOPWATCH_KEY = 'hideStopwatch'
 export const HIDE_COUNTDOWN_KEY = 'hideCountdown'
 
 type Theme =
+  | 'shao-xiancao'
   | 'black-sesame'
   | 'blueberry'
   | 'mung-bean'
   | 'mulberry'
-  | 'milkfish'
   | 'milk'
+  | 'hojicha'
   | 'milk-tea'
   | 'matcha'
   | 'taro'
-  | 'capybara'
   | 'taiwan'
+  | 'japan'
+  | 'tainan'
+  | 'bubble-tea'
+  | 'capybara'
 
 type Font =
   | 'system'
@@ -47,19 +51,26 @@ type Props = {
 
 const themes: { id: Theme; color: string; name: string; image?: string }[] = [
   // 暗色主題
-  { id: 'black-sesame', color: '#22252a', name: '黑芝麻' },
-  { id: 'blueberry', color: '#1b202c', name: '藍莓' },
-  { id: 'mung-bean', color: '#20231f', name: '綠豆' },
-  { id: 'mulberry', color: '#1c1920', name: '桑葚' },
-  { id: 'milkfish', color: '#fcf8f1', name: '台南虱目魚', image: '/images/tainan-milkfish-avatar.webp' },
+  { id: 'shao-xiancao', color: '#0D0D0F', name: '燒仙草' },
+  { id: 'black-sesame', color: '#30343A', name: '黑芝麻' },
+  { id: 'blueberry', color: '#263750', name: '藍莓' },
+  { id: 'mung-bean', color: '#293729', name: '綠豆' },
+  { id: 'mulberry', color: '#3D293F', name: '桑葚' },
 
   // 亮色主題
-  { id: 'milk', color: '#fbfaf6', name: '牛奶' },
-  { id: 'milk-tea', color: '#faf6f0', name: '奶茶' },
-  { id: 'matcha', color: '#f8faf3', name: '抹茶' },
-  { id: 'taro', color: '#faf7fb', name: '芋頭' },
-  { id: 'capybara', color: '#fcf8f1', name: '水豚君', image: '/images/capybara-avatar.webp' },
-  { id: 'taiwan', color: '#fcf8f1', name: '台灣', image: '/images/taiwan-avatar.webp' },
+  { id: 'milk', color: '#F5F2E9', name: '牛奶' },
+  { id: 'hojicha', color: '#F3EADF', name: '焙茶' },
+  { id: 'milk-tea', color: '#EFE1D0', name: '奶茶' },
+  { id: 'matcha', color: '#E7EDDA', name: '抹茶' },
+  { id: 'taro', color: '#E9E0F0', name: '芋頭' },
+
+  // 動畫主題
+
+  { id: 'taiwan', color: '#F5EEE2', name: '台灣', image: '/images/taiwan-avatar.webp' },
+  { id: 'japan', color: '#F8F0E7', name: '日本', image: '/images/japan-avatar.webp' },
+  { id: 'tainan', color: '#FFF2E3', name: '台南', image: '/images/tainan-avatar.webp' },
+  { id: 'bubble-tea', color: '#F5EEE4', name: '珍珠奶茶', image: '/images/bubble-tea-avatar.webp' },
+  { id: 'capybara', color: '#F5EEE3', name: '水豚君', image: '/images/capybara-avatar.webp' },
 ]
 
 const fonts: { id: Font; name: string; family: string }[] = [
@@ -173,7 +184,8 @@ export default function Settings({
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-medium">外觀</h2>
-            <span className="text-sm font-medium text-text-secondary">
+
+            <span className="rounded-md border border-border bg-primary px-3 py-1.5 text-sm font-medium text-background shadow-sm">
               {themes.find(item => item.id === theme)?.name}
             </span>
           </div>
@@ -203,9 +215,9 @@ export default function Settings({
 
                 {theme === id && (
                   <span
-                    className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['milkfish', 'milk', 'milk-tea', 'matcha', 'taro', 'capybara'].includes(id)
-                      ? 'text-black'
-                      : 'text-white'
+                    className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['shao-xiancao', 'black-sesame', 'blueberry', 'mung-bean', 'mulberry'].includes(id)
+                        ? 'text-white'
+                        : 'text-black'
                       }`}
                   >
                     ✓

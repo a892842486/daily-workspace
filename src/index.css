@@ -47,7 +47,23 @@
   src: url("/fonts/chenyuluoyan/ChenYuluoyan-Thin-Monospaced.ttf") format("truetype");
 }
 
-/* 01. 黑芝麻 */
+/* 1. 燒仙草 */
+[data-theme="shao-xiancao"] {
+  color-scheme: dark;
+
+  --background: #0D0D0F;
+  --surface: #18181A;
+  --surface-secondary: #252527;
+  --border: #363638;
+  --text-primary: #E8E5DF;
+  --text-secondary: #AAA69F;
+  --primary: #B8B5AE;
+  --accent: #858991;
+  --success: #849889;
+  --danger: #B77D7D;
+}
+
+/* 02. 黑芝麻 */
 :root,
 [data-theme="black-sesame"] {
   color-scheme: dark;
@@ -64,7 +80,7 @@
   --danger: #d98989;
 }
 
-/* 02. 藍莓 */
+/* 03. 藍莓 */
 [data-theme="blueberry"] {
   color-scheme: dark;
 
@@ -80,7 +96,7 @@
   --danger: #c9828b;
 }
 
-/* 03. 綠豆 */
+/* 04. 綠豆 */
 [data-theme="mung-bean"] {
   color-scheme: dark;
 
@@ -96,7 +112,7 @@
   --danger: #c9827c;
 }
 
-/* 04. 桑葚 */
+/* 05. 桑葚 */
 [data-theme="mulberry"] {
   color-scheme: dark;
 
@@ -110,42 +126,6 @@
   --accent: #a398ad;
   --success: #8fa497;
   --danger: #c9828b;
-}
-
-/* 05. 台南虱目魚 */
-[data-theme="milkfish"] {
-  color-scheme: light;
-
-  --background: #f8efe2;
-  --surface: #fff9f0;
-  --surface-secondary: #eee0ce;
-  --border: #dfc9b0;
-  --text-primary: #594333;
-  --text-secondary: #92765e;
-  --primary: #a47750;
-  --accent: #d49b6e;
-  --success: #829477;
-  --danger: #c77e72;
-
-  position: relative;
-  isolation: isolate;
-}
-
-[data-theme="milkfish"]::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  background-image:
-    linear-gradient(rgba(248, 239, 226, 0.78),
-      rgba(248, 239, 226, 0.78)),
-    url('/images/tainan_milkfish-pattern.webp');
-
-  background-size: auto, auto;
-  background-repeat: no-repeat;
-  background-position: left top;
 }
 
 /* 06. 牛奶 */
@@ -164,7 +144,23 @@
   --danger: #b86660;
 }
 
-/* 07. 奶茶 */
+/* 07. 焙茶 */
+[data-theme="hojicha"] {
+  color-scheme: light;
+
+  --background: #F2EFE7;
+  --surface: #FAF8F2;
+  --surface-secondary: #E6E3D9;
+  --border: #D4D0C3;
+  --text-primary: #49463D;
+  --text-secondary: #817E70;
+  --primary: #81735D;
+  --accent: #929681;
+  --success: #829276;
+  --danger: #BB8076;
+}
+
+/* 08. 奶茶 */
 [data-theme="milk-tea"] {
   color-scheme: light;
 
@@ -180,7 +176,7 @@
   --danger: #b96f67;
 }
 
-/* 08. 抹茶 */
+/* 09. 抹茶 */
 [data-theme="matcha"] {
   color-scheme: light;
 
@@ -196,7 +192,7 @@
   --danger: #b86660;
 }
 
-/* 09. 芋頭 */
+/* 10. 芋頭 */
 [data-theme="taro"] {
   color-scheme: light;
 
@@ -212,56 +208,20 @@
   --danger: #b86670;
 }
 
-/* 10. 水豚君 */
-[data-theme="capybara"] {
-  color-scheme: light;
-
-  --background: #f5eee3;
-  --surface: #fcf8f1;
-  --surface-secondary: #eee1d1;
-  --border: #e2d0bd;
-  --text-primary: #514033;
-  --text-secondary: #927b68;
-  --primary: #806047;
-  --accent: #bd956e;
-  --success: #829276;
-  --danger: #bd7770;
-
-  position: relative;
-  isolation: isolate;
-}
-
-[data-theme="capybara"]::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  background-image:
-    linear-gradient(rgba(245, 238, 227, 0.78),
-      rgba(245, 238, 227, 0.78)),
-    url('/images/capybara-pattern.webp');
-
-  background-size: auto, auto;
-  background-repeat: repeat;
-  background-position: left top;
-}
-
 /* 11. 台灣 */
 [data-theme="taiwan"] {
   color-scheme: light;
 
-  --background: #f5eee2;
-  --surface: #fcf8ef;
-  --surface-secondary: #e9e8d4;
-  --border: #d9cbb1;
-  --text-primary: #514535;
-  --text-secondary: #8b8069;
-  --primary: #788b62;
-  --accent: #b18b63;
-  --success: #82976c;
-  --danger: #c77e72;
+  --background: #F3EFE5;
+  --surface: #FBF8F0;
+  --surface-secondary: #E6E5D8;
+  --border: #D5CBB8;
+  --text-primary: #48483D;
+  --text-secondary: #817B69;
+  --primary: #637C6B;
+  --accent: #B8755E;
+  --success: #788B69;
+  --danger: #BC716A;
 
   position: relative;
   isolation: isolate;
@@ -278,6 +238,155 @@
     linear-gradient(rgba(245, 238, 227, 0.78),
       rgba(245, 238, 227, 0.78)),
     url('/images/taiwan-pattern.webp');
+
+  background-size: auto, 1080px auto;
+  background-repeat: repeat;
+  background-position: left top;
+}
+
+/* 12. 日本・櫻日和 */
+[data-theme="japan"] {
+  color-scheme: light;
+
+  /* 和紙與背景 */
+  --background: #f6ede5;
+  --surface: #ffFAf4;
+  --surface-secondary: #ead8d2;
+  --border: #ddc9c0;
+
+  /* 文字 */
+  --text-primary: #51443e;
+  --text-secondary: #927f72;
+
+  /* 操作與狀態 */
+  --primary: #b84a45;
+  --accent: #c87979;
+  --success: #829477;
+  --danger: #b84a45;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="japan"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(245, 238, 227, 0.78),
+      rgba(245, 238, 227, 0.78)),
+    url('/images/japan-pattern.webp');
+
+  background-size: auto, 1080px auto;
+  background-repeat: repeat;
+  background-position: left top;
+}
+
+/* 13. 台南 */
+[data-theme="tainan"] {
+  color-scheme: light;
+
+  --background: #F5EEE3;
+  --surface: #FCF8F0;
+  --surface-secondary: #EAE0D2;
+  --border: #D8C7B3;
+  --text-primary: #514237;
+  --text-secondary: #897665;
+  --primary: #A85F4B;
+  --accent: #B68A61;
+  --success: #78866B;
+  --danger: #BD7169;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="tainan"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(248, 239, 226, 0.78),
+      rgba(248, 239, 226, 0.78)),
+    url('/images/tainan-pattern.webp');
+
+  background-size: auto, 720px auto;
+  background-repeat: repeat;
+  background-position: left top;
+}
+
+/* 14. 珍珠奶茶 */
+[data-theme="bubble-tea"] {
+  color-scheme: light;
+
+  --background: #F5EEE4;
+  --surface: #FCF8F1;
+  --surface-secondary: #E9DDCC;
+  --border: #D8C5AC;
+  --text-primary: #514234;
+  --text-secondary: #8B7966;
+  --primary: #876548;
+  --accent: #91A078;
+  --success: #82916B;
+  --danger: #C77E72;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="bubble-tea"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(245, 238, 227, 0.78),
+      rgba(245, 238, 227, 0.78)),
+    url('/images/bubble-tea-pattern.webp');
+
+  background-size: auto, 1080px auto;
+  background-repeat: repeat;
+  background-position: left top;
+}
+
+/* 15. 水豚君 */
+[data-theme="capybara"] {
+  color-scheme: light;
+
+  --background: #F5EEE3;
+  --surface: #FCF8F1;
+  --surface-secondary: #EEE1D1;
+  --border: #E2D0BD;
+  --text-primary: #514033;
+  --text-secondary: #927B68;
+  --primary: #806047;
+  --accent: #BD956E;
+  --success: #829276;
+  --danger: #BD7770;
+
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme="capybara"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(245, 238, 227, 0.78),
+      rgba(245, 238, 227, 0.78)),
+    url('/images/capybara-pattern.webp');
 
   background-size: auto, auto;
   background-repeat: repeat;
