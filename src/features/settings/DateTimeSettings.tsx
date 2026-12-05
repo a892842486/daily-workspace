@@ -16,6 +16,9 @@ import {
 } from './dateTimePreferences'
 import { formatDateTime, formatTime } from '../../utils/formatTime'
 
+// 日期與時間格式預覽用的固定時間。
+const previewTime = new Date(2026, 10, 24, 8, 46).getTime()
+
 type Props = {
     settings: DateTimePreferences
     onChange: (settings: DateTimePreferences) => void
@@ -26,7 +29,6 @@ export default function DateTimeSettings({
     settings,
     onChange,
 }: Props) {
-    const now = Date.now()
 
     // 更新單一設定項目。
     function update<K extends keyof DateTimePreferences>(
@@ -62,7 +64,7 @@ export default function DateTimeSettings({
 
                 {settings.visible && (
                     <span className="ml-auto text-sm text-text-secondary tabular-nums">
-                        {formatDateTime(now, settings)}
+                        {formatDateTime(previewTime, settings)}
                     </span>
                 )}
             </div>
@@ -80,8 +82,8 @@ export default function DateTimeSettings({
                     aria-checked={settings.visible}
                     onClick={() => update('visible', !settings.visible)}
                     className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors ${settings.visible
-                            ? 'bg-primary'
-                            : 'bg-surface-secondary'
+                        ? 'bg-primary'
+                        : 'bg-surface-secondary'
                         }`}
                 >
                     <span
@@ -194,7 +196,7 @@ export default function DateTimeSettings({
             {/* 專注紀錄預覽 */}
             <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3">
                 <span className="w-24 shrink-0 text-sm text-text-secondary tabular-nums">
-                    {formatTime(now, settings)}
+                    {formatTime(previewTime, settings)}
                 </span>
 
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />

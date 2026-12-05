@@ -331,46 +331,60 @@ export default function PomodoroTimer({
 
         return () => window.clearInterval(timer)
     }, [isRunning, endTime])
-
-    // 倒數歸零時播放提示音，每次計時只觸發一次。
+    // 根據結束時間戳記計算倒數與超時時間。
     useEffect(() => {
-        if (!hasStarted) {
-            hasPlayedSound.current = false
-            return
-        }
+        if (!isRunning || endTime === null) return
 
-        if (
-            !isRunning ||
-            remainingSeconds > 0 ||
-            hasPlayedSound.current
-        ) {
-            return
-        }
-
-        hasPlayedSound.current = true
-
-        if (soundEnabled) {
-            setIsAlertPlaying(true)
-
-            alertStopRef.current = playTimerAlert(
-                timerSound,
-                soundVolume,
-                alertMode,
-                () => {
-                    alertStopRef.current = null
-                    setIsAlertPlaying(false)
-                }
+        const timer = window.setInterval(() => {
+            const remaining = Math.ceil(
+                (endTime - Date.now()) / 1000
             )
-        }
+
+            setRemainingSeconds(remaining)
+
+            // 倒數歸零時播放提示音，每次計時只觸發一次。
+            if (
+                !hasStarted ||
+                remaining > 0 ||
+                hasPlayedSound.current
+            ) {
+                return
+            }
+
+            hasPlayedSound.current = true
+
+            if (soundEnabled) {
+                setIsAlertPlaying(true)
+
+                alertStopRef.current = playTimerAlert(
+                    timerSound,
+                    soundVolume,
+                    alertMode,
+                    () => {
+                        alertStopRef.current = null
+                        setIsAlertPlaying(false)
+                    }
+                )
+            }
+        }, 100)
+
+        return () => window.clearInterval(timer)
     }, [
-        hasStarted,
         isRunning,
-        remainingSeconds,
+        endTime,
+        hasStarted,
         soundEnabled,
         timerSound,
         soundVolume,
         alertMode,
     ])
+
+    // 重置提示音觸發狀態。
+    useEffect(() => {
+        if (!hasStarted) {
+            hasPlayedSound.current = false
+        }
+    }, [hasStarted])
 
     // 切換計時模式。
     const changeMode = useCallback((nextMode: TimerMode) => {
@@ -432,7 +446,7 @@ export default function PomodoroTimer({
         setStartTime(null)
         setRemainingSeconds(durations[mode])
     }
-
+    
     // 依照番茄鐘循環進入下一階段。
     const nextPhase = useCallback(() => {
         stopAlert()

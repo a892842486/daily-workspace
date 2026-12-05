@@ -25,7 +25,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
     const [selectedSeconds, setSelectedSeconds] = useState(300)
     const [remainingSeconds, setRemainingSeconds] = useState(300)
     const [endTime, setEndTime] = useState<number | null>(null)
-    const [now, setNow] = useState(Date.now())
+    const [now, setNow] = useState(0)
     const [overtimeStartTime, setOvertimeStartTime] = useState<number | null>(null)
     const [isEditing, setIsEditing] = useState(false)
     // 提示音設定。
@@ -76,34 +76,40 @@ function Countdown({ onDisplayTimeChange }: Props) {
         if (endTime === null && overtimeStartTime === null) return
 
         const timer = window.setInterval(() => {
-            setNow(Date.now())
+            const currentTime = Date.now()
+            setNow(currentTime)
+
+            // 倒數結束。
+            if (endTime !== null && currentTime >= endTime) {
+                setRemainingSeconds(0)
+                setEndTime(null)
+                setOvertimeStartTime(endTime)
+
+                if (soundEnabled) {
+                    setIsAlertPlaying(true)
+
+                    alertStopRef.current = playTimerAlert(
+                        timerSound,
+                        soundVolume,
+                        alertMode,
+                        () => {
+                            alertStopRef.current = null
+                            setIsAlertPlaying(false)
+                        }
+                    )
+                }
+            }
         }, 250)
 
         return () => window.clearInterval(timer)
-    }, [endTime, overtimeStartTime])
-
-    // 倒數結束。
-    useEffect(() => {
-        if (endTime === null || now < endTime) return
-
-        setRemainingSeconds(0)
-        setEndTime(null)
-        setOvertimeStartTime(endTime)
-
-        if (soundEnabled) {
-            setIsAlertPlaying(true)
-
-            alertStopRef.current = playTimerAlert(
-                timerSound,
-                soundVolume,
-                alertMode,
-                () => {
-                    alertStopRef.current = null
-                    setIsAlertPlaying(false)
-                }
-            )
-        }
-    }, [now, endTime, soundEnabled, timerSound, soundVolume, alertMode])
+    }, [
+        endTime,
+        overtimeStartTime,
+        soundEnabled,
+        timerSound,
+        soundVolume,
+        alertMode,
+    ])
 
     const currentSeconds = endTime !== null
         ? Math.max(0, Math.ceil((endTime - now) / 1000))
@@ -210,7 +216,6 @@ function Countdown({ onDisplayTimeChange }: Props) {
         setOvertimeStartTime(null)
         setSelectedSeconds(duration)
         setRemainingSeconds(duration)
-        setNow(Date.now())
     }
 
     const handleAddPreset = () => {

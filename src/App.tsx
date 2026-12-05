@@ -258,19 +258,6 @@ function App() {
     localStorage.setItem(HIDE_COUNTDOWN_KEY, String(hideCountdown))
   }, [hideCountdown])
 
-  // 隱藏計時器時，清除導航列時間。
-  useEffect(() => {
-    if (hideStopwatch) {
-      setStopwatchDisplayTime(null)
-    }
-  }, [hideStopwatch])
-
-  useEffect(() => {
-    if (hideCountdown) {
-      setCountdownDisplayTime(null)
-    }
-  }, [hideCountdown])
-
   // 將三種計時器組合成瀏覽器分頁標題。
   useEffect(() => {
     const timerParts: string[] = []
@@ -449,8 +436,21 @@ function App() {
             onDateTimeSettingsChange={setDateTimeSettings}
             hideStopwatch={hideStopwatch}
             hideCountdown={hideCountdown}
-            onHideStopwatchChange={setHideStopwatch}
-            onHideCountdownChange={setHideCountdown}
+            // 隱藏計時器時，清除導航列時間。
+            onHideStopwatchChange={hidden => {
+              setHideStopwatch(hidden)
+
+              if (hidden) {
+                setStopwatchDisplayTime(null)
+              }
+            }}
+            onHideCountdownChange={hidden => {
+              setHideCountdown(hidden)
+
+              if (hidden) {
+                setCountdownDisplayTime(null)
+              }
+            }}
             theme={theme}
             onThemeChange={setTheme}
             font={font}

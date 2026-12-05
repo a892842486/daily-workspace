@@ -11,6 +11,9 @@ import type { Task } from '../kanban/TaskCard'
 import type { EventRecord } from '../event-records/EventRecord'
 import type { DateTimePreferences } from '../settings/dateTimePreferences'
 
+// 取得目前時間戳記。
+const getCurrentTimestamp = () => Date.now()
+
 // 混合時間軸的三種紀錄型別。
 type HistoryItem =
     | {
@@ -149,7 +152,7 @@ export default function WorkHistory({
     }
 
     // 根據工作區日期與輸入時間建立時間戳記。
-    const getRecordTimestamp = (time: string) => {
+    const getRecordTimestamp = (time: string, now: number) => {
         if (!time) return null
 
         const [hours, mins] = time.split(':').map(Number)
@@ -161,7 +164,7 @@ export default function WorkHistory({
             date.setDate(date.getDate() + 1)
         }
 
-        if (date.getTime() > Date.now()) {
+        if (date.getTime() > now) {
             window.alert('紀錄時間不可晚於目前時間。')
             return null
         }
@@ -183,7 +186,7 @@ export default function WorkHistory({
 
         if (formMode === 'event' && !title) return
 
-        const timestamp = getRecordTimestamp(manualTime)
+        const timestamp = getRecordTimestamp(manualTime, getCurrentTimestamp())
 
         if (timestamp === null) return
 
@@ -211,7 +214,7 @@ export default function WorkHistory({
 
     // 直接修改灰色膠囊的紀錄時間。
     const updateHistoryTime = (item: HistoryItem, time: string) => {
-        const timestamp = getRecordTimestamp(time)
+        const timestamp = getRecordTimestamp(time, getCurrentTimestamp())
 
         if (timestamp === null) return
 

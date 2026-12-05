@@ -73,7 +73,7 @@ export default function DailyChecklist() {
     useEffect(() => {
         localStorage.setItem('dailyChecklistItems', JSON.stringify(items))
         localStorage.setItem('dailyChecklistDate', checklistDate)
-    }, [checklistData])
+    }, [items, checklistDate])
 
     const addItem = () => {
         const newItem: ChecklistItem = {
@@ -136,7 +136,7 @@ export default function DailyChecklist() {
                 className="flex w-full cursor-pointer items-center justify-between p-4 text-left"
             >
                 <span className="font-medium">
-                    每日打卡　{completedCount} / {items.length}
+                    每日打卡 {completedCount} / {items.length}
                 </span>
                 <span>{isChecklistOpen ? '⌃' : '⌄'}</span>
             </button>
