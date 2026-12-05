@@ -1,5 +1,7 @@
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n, { LANGUAGE_STORAGE_KEY, type Language } from '../../i18n'
 import DateTimeSettings from './DateTimeSettings'
 import type { DateTimePreferences } from './dateTimePreferences'
 
@@ -138,6 +140,8 @@ export default function Settings({
   font,
   onFontChange,
 }: Props) {
+  const { t } = useTranslation()
+
   const [resetHour, setResetHour] = useState(() => {
     return Number(localStorage.getItem(RESET_HOUR_KEY) ?? 4)
   })
@@ -150,6 +154,33 @@ export default function Settings({
   return (
     <section>
       <div className="mx-auto flex max-w-2xl flex-col gap-2">
+        {/* 語言設定 */}
+        <div className="rounded border border-border bg-surface px-3 py-2 text-text-primary">
+          <div className="flex items-center justify-between gap-3">
+            <label
+              htmlFor="workspace-language"
+              className="font-medium"
+            >
+              {t('settings.language')}
+            </label>
+
+            <select
+              id="workspace-language"
+              value={i18n.resolvedLanguage ?? 'zh-TW'}
+              onChange={e => {
+                const language = e.target.value as Language
+
+                localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+                void i18n.changeLanguage(language)
+              }}
+              className="rounded border border-border bg-surface-secondary px-3 py-2 text-text-primary"
+            >
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </div>
+        </div>
 
         {/* 計時器顯示設定 */}
         <div className="rounded-lg border border-border bg-surface p-4">
@@ -216,8 +247,8 @@ export default function Settings({
                 {theme === id && (
                   <span
                     className={`absolute right-1 top-1 text-lg font-bold drop-shadow ${['shao-xiancao', 'black-sesame', 'blueberry', 'mung-bean', 'mulberry'].includes(id)
-                        ? 'text-white'
-                        : 'text-black'
+                      ? 'text-white'
+                      : 'text-black'
                       }`}
                   >
                     ✓
