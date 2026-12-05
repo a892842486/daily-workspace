@@ -3,7 +3,12 @@
 export type DateFormat = 'slash' | 'chinese' | 'reverse'
 
 // 星期顯示格式。
-export type WeekFormat = 'short' | 'week' | 'full' | 'english'
+export type WeekFormat =
+    | 'short'
+    | 'week'
+    | 'full'
+    | 'english'
+    | 'japanese'
 
 // 時間顯示格式。
 export type TimeFormat = 'casual' | 'chinese' | 'english' | '24'

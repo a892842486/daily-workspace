@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RotateCcw, Settings, Check, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
     initializeTimerAudio,
     playTimerSound,
@@ -17,6 +18,8 @@ type Props = {
 }
 
 function Countdown({ onDisplayTimeChange }: Props) {
+    const { t } = useTranslation()
+
     const [presets, setPresets] = useState<number[]>(() => {
         const saved = localStorage.getItem(STORAGE_KEY)
         return saved ? JSON.parse(saved) : [30, 60, 180]
@@ -25,9 +28,10 @@ function Countdown({ onDisplayTimeChange }: Props) {
     const [selectedSeconds, setSelectedSeconds] = useState(300)
     const [remainingSeconds, setRemainingSeconds] = useState(300)
     const [endTime, setEndTime] = useState<number | null>(null)
-    const [now, setNow] = useState(Date.now())
+    const [now, setNow] = useState(0)
     const [overtimeStartTime, setOvertimeStartTime] = useState<number | null>(null)
     const [isEditing, setIsEditing] = useState(false)
+
     // 提示音設定。
     const [soundEnabled, setSoundEnabled] = useState(() => {
         return localStorage.getItem('countdownSoundEnabled') !== 'false'
@@ -76,34 +80,40 @@ function Countdown({ onDisplayTimeChange }: Props) {
         if (endTime === null && overtimeStartTime === null) return
 
         const timer = window.setInterval(() => {
-            setNow(Date.now())
+            const currentTime = Date.now()
+            setNow(currentTime)
+
+            // 倒數結束。
+            if (endTime !== null && currentTime >= endTime) {
+                setRemainingSeconds(0)
+                setEndTime(null)
+                setOvertimeStartTime(endTime)
+
+                if (soundEnabled) {
+                    setIsAlertPlaying(true)
+
+                    alertStopRef.current = playTimerAlert(
+                        timerSound,
+                        soundVolume,
+                        alertMode,
+                        () => {
+                            alertStopRef.current = null
+                            setIsAlertPlaying(false)
+                        }
+                    )
+                }
+            }
         }, 250)
 
         return () => window.clearInterval(timer)
-    }, [endTime, overtimeStartTime])
-
-    // 倒數結束。
-    useEffect(() => {
-        if (endTime === null || now < endTime) return
-
-        setRemainingSeconds(0)
-        setEndTime(null)
-        setOvertimeStartTime(endTime)
-
-        if (soundEnabled) {
-            setIsAlertPlaying(true)
-
-            alertStopRef.current = playTimerAlert(
-                timerSound,
-                soundVolume,
-                alertMode,
-                () => {
-                    alertStopRef.current = null
-                    setIsAlertPlaying(false)
-                }
-            )
-        }
-    }, [now, endTime, soundEnabled, timerSound, soundVolume, alertMode])
+    }, [
+        endTime,
+        overtimeStartTime,
+        soundEnabled,
+        timerSound,
+        soundVolume,
+        alertMode,
+    ])
 
     const currentSeconds = endTime !== null
         ? Math.max(0, Math.ceil((endTime - now) / 1000))
@@ -210,7 +220,6 @@ function Countdown({ onDisplayTimeChange }: Props) {
         setOvertimeStartTime(null)
         setSelectedSeconds(duration)
         setRemainingSeconds(duration)
-        setNow(Date.now())
     }
 
     const handleAddPreset = () => {
@@ -253,14 +262,14 @@ function Countdown({ onDisplayTimeChange }: Props) {
         const s = duration % 60
 
         if (h > 0) {
-            return `${h} 小時${m > 0 ? ` ${m} 分` : ''}${s > 0 ? ` ${s} 秒` : ''}`
+            return `${t('countdown.duration.hours', { count: h })}${m > 0 ? ` ${t('countdown.duration.minutes', { count: m })}` : ''}${s > 0 ? ` ${t('countdown.duration.seconds', { count: s })}` : ''}`
         }
 
         if (m > 0) {
-            return `${m} 分鐘${s > 0 ? ` ${s} 秒` : ''}`
+            return `${t('countdown.duration.minutesOnly', { count: m })}${s > 0 ? ` ${t('countdown.duration.seconds', { count: s })}` : ''}`
         }
 
-        return `${s} 秒`
+        return t('countdown.duration.seconds', { count: s })
     }
 
     return (
@@ -315,7 +324,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                     ) : (
                         <button
                             onClick={handleEditTime}
-                            title="點擊編輯時間"
+                            title={t('countdown.editTime')}
                             className="cursor-pointer text-text-primary hover:text-text-secondary transition-colors"
                         >
                             {displayTime}
@@ -325,7 +334,9 @@ function Countdown({ onDisplayTimeChange }: Props) {
 
                 <button
                     onClick={() => setIsEditing(!isEditing)}
-                    title={isEditing ? '完成編輯預設時間' : '編輯預設時間'}
+                    title={isEditing
+                        ? t('countdown.finishEditingPresets')
+                        : t('countdown.editPresets')}
                     className="absolute left-full ml-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                 >
                     {isEditing ? <Check size={22} /> : <Settings size={22} />}
@@ -336,8 +347,8 @@ function Countdown({ onDisplayTimeChange }: Props) {
             <div className="mb-8 flex items-center justify-center gap-4">
                 <button
                     onClick={handleReset}
-                    aria-label="重置"
-                    title="重置"
+                    aria-label={t('countdown.reset')}
+                    title={t('countdown.reset')}
                     className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                 >
                     <RotateCcw size={22} />
@@ -349,10 +360,10 @@ function Countdown({ onDisplayTimeChange }: Props) {
                     className="h-11 w-28 cursor-pointer rounded-lg bg-primary text-background hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {endTime !== null
-                        ? '暫停'
+                        ? t('countdown.pause')
                         : remainingSeconds < selectedSeconds && remainingSeconds > 0
-                            ? '繼續'
-                            : '開始'}
+                            ? t('countdown.resume')
+                            : t('countdown.start')}
                 </button>
 
                 {isAlertPlaying ? (
@@ -361,7 +372,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                         onClick={stopAlert}
                         className="cursor-pointer rounded-lg bg-danger text-background px-3 py-2 text-sm transition-colors hover:opacity-80"
                     >
-                        停止提醒
+                        {t('countdown.stopAlert')}
                     </button>
                 ) : (
                     <div className="h-11 w-11" />
@@ -389,7 +400,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                         {isEditing && (
                             <button
                                 onClick={() => handleDeletePreset(duration)}
-                                title="刪除"
+                                title={t('countdown.deletePreset')}
                                 className="cursor-pointer text-danger hover:opacity-70"
                             >
                                 <X size={16} />
@@ -412,7 +423,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                 checked={showHours}
                                 onChange={(e) => setShowHours(e.target.checked)}
                             />
-                            顯示小時
+                            {t('countdown.showHours')}
                         </label>
                     </div>
 
@@ -430,7 +441,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     }
                                 }}
                             />
-                            計時結束提示音
+                            {t('countdown.timerEndSound')}
                         </label>
                     </div>
 
@@ -450,7 +461,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                 >
                                     {timerSounds.map(sound => (
                                         <option key={sound.id} value={sound.id}>
-                                            {sound.label}
+                                            {t(`pomodoro.sound.sounds.${sound.id}`)}
                                         </option>
                                     ))}
                                 </select>
@@ -489,13 +500,13 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     onChange={e => setAlertMode(e.target.value as TimerAlertMode)}
                                     className="min-w-0 flex-1 cursor-pointer rounded-md border border-border bg-surface-secondary text-text-primary px-3 py-2 outline-none focus:border-accent"
                                 >
-                                    <option value="1">響鈴 1 次</option>
-                                    <option value="2">響鈴 2 次</option>
-                                    <option value="3">響鈴 3 次</option>
-                                    <option value="4">響鈴 4 次</option>
-                                    <option value="5">響鈴 5 次</option>
-                                    <option value="10s">響鈴 10 秒</option>
-                                    <option value="30s">響鈴 30 秒</option>
+                                    <option value="1">{t('countdown.ringCount', { count: 1 })}</option>
+                                    <option value="2">{t('countdown.ringCount', { count: 2 })}</option>
+                                    <option value="3">{t('countdown.ringCount', { count: 3 })}</option>
+                                    <option value="4">{t('countdown.ringCount', { count: 4 })}</option>
+                                    <option value="5">{t('countdown.ringCount', { count: 5 })}</option>
+                                    <option value="10s">{t('countdown.ring10Seconds')}</option>
+                                    <option value="30s">{t('countdown.ring30Seconds')}</option>
                                 </select>
                             </div>
 
@@ -510,7 +521,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     }}
                                     className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                                 >
-                                    ▷ 試聽
+                                    ▷ {t('countdown.preview')}
                                 </button>
                             </div>
                         </div>
@@ -526,7 +537,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                         disabled={isEditing}
                         className="w-full cursor-pointer rounded-lg border border-dashed border-border py-3 text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        + 新增倒數
+                        + {t('countdown.addCountdown')}
                     </button>
                 ) : (
                     <div className="rounded-lg border border-border bg-surface p-4">
@@ -540,7 +551,9 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                         onChange={(value) => setHours(value.target.value)}
                                         className="w-16 rounded-lg border border-border bg-surface-secondary text-text-primary p-2 text-center"
                                     />
-                                    <span className="text-sm text-text-secondary">時</span>
+                                    <span className="text-sm text-text-secondary">
+                                        {t('countdown.units.hours')}
+                                    </span>
                                 </div>
                             )}
 
@@ -552,7 +565,9 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     onChange={(value) => setMinutes(value.target.value)}
                                     className="w-16 rounded-lg border border-border bg-surface-secondary text-text-primary p-2 text-center"
                                 />
-                                <span className="text-sm text-text-secondary">分</span>
+                                <span className="text-sm text-text-secondary">
+                                    {t('countdown.units.minutes')}
+                                </span>
                             </div>
 
                             <div className="flex flex-col items-center gap-1">
@@ -564,7 +579,9 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     onChange={(value) => setSeconds(value.target.value)}
                                     className="w-16 rounded-lg border border-border bg-surface-secondary text-text-primary p-2 text-center"
                                 />
-                                <span className="text-sm text-text-secondary">秒</span>
+                                <span className="text-sm text-text-secondary">
+                                    {t('countdown.units.seconds')}
+                                </span>
                             </div>
                         </div>
 
@@ -573,14 +590,14 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                 onClick={handleAddPreset}
                                 className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-background hover:opacity-80"
                             >
-                                新增
+                                {t('countdown.add')}
                             </button>
 
                             <button
                                 onClick={() => setIsAdding(false)}
                                 className="cursor-pointer rounded-lg px-4 py-2 text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
                             >
-                                取消
+                                {t('countdown.cancel')}
                             </button>
                         </div>
                     </div>

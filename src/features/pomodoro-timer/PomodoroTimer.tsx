@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RotateCcw, SkipForward, Settings } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import PomodoroSettings from './PomodoroSettings'
 import WorkHistory from '../work-history/WorkHistory'
@@ -16,9 +17,9 @@ import type { EventRecord } from '../event-records/EventRecord'
 
 // 三種計時模式。
 const modes = [
-    { id: 'focus', label: '專注' },
-    { id: 'shortBreak', label: '短休息' },
-    { id: 'longBreak', label: '長休息' },
+    { id: 'focus', labelKey: 'pomodoro.modes.focus' },
+    { id: 'shortBreak', labelKey: 'pomodoro.modes.shortBreak' },
+    { id: 'longBreak', labelKey: 'pomodoro.modes.longBreak' },
 ] as const
 
 type TimerMode = 'focus' | 'shortBreak' | 'longBreak'
@@ -91,6 +92,8 @@ export default function PomodoroTimer({
     deleteFocusRecord,
     updateDailyTitle,
 }: Props) {
+    const { t } = useTranslation()
+
     // 讀取已儲存的時間設定。
     const [durations, setDurations] = useState<TimerDurations>(() => {
         const saved = localStorage.getItem('pomodoroDurations')
@@ -201,14 +204,14 @@ export default function PomodoroTimer({
     // 使用共用函式格式化計時時間。
     const displayTime = formatDuration(remainingSeconds)
 
+    const modeLabel = t(`pomodoro.modes.${mode}`)
+
     // 回報目前番茄鐘的顯示資訊給 App。
     useEffect(() => {
         if (!hasStarted) {
             onTimerDisplayInfoChange(null)
             return
         }
-
-        const modeLabel = modes.find(item => item.id === mode)?.label ?? ''
 
         onTimerDisplayInfoChange({
             displayTime,
@@ -220,6 +223,7 @@ export default function PomodoroTimer({
         mode,
         isRunning,
         displayTime,
+        modeLabel,
         onTimerDisplayInfoChange,
     ])
 
@@ -331,46 +335,60 @@ export default function PomodoroTimer({
 
         return () => window.clearInterval(timer)
     }, [isRunning, endTime])
-
-    // 倒數歸零時播放提示音，每次計時只觸發一次。
+    // 根據結束時間戳記計算倒數與超時時間。
     useEffect(() => {
-        if (!hasStarted) {
-            hasPlayedSound.current = false
-            return
-        }
+        if (!isRunning || endTime === null) return
 
-        if (
-            !isRunning ||
-            remainingSeconds > 0 ||
-            hasPlayedSound.current
-        ) {
-            return
-        }
-
-        hasPlayedSound.current = true
-
-        if (soundEnabled) {
-            setIsAlertPlaying(true)
-
-            alertStopRef.current = playTimerAlert(
-                timerSound,
-                soundVolume,
-                alertMode,
-                () => {
-                    alertStopRef.current = null
-                    setIsAlertPlaying(false)
-                }
+        const timer = window.setInterval(() => {
+            const remaining = Math.ceil(
+                (endTime - Date.now()) / 1000
             )
-        }
+
+            setRemainingSeconds(remaining)
+
+            // 倒數歸零時播放提示音，每次計時只觸發一次。
+            if (
+                !hasStarted ||
+                remaining > 0 ||
+                hasPlayedSound.current
+            ) {
+                return
+            }
+
+            hasPlayedSound.current = true
+
+            if (soundEnabled) {
+                setIsAlertPlaying(true)
+
+                alertStopRef.current = playTimerAlert(
+                    timerSound,
+                    soundVolume,
+                    alertMode,
+                    () => {
+                        alertStopRef.current = null
+                        setIsAlertPlaying(false)
+                    }
+                )
+            }
+        }, 100)
+
+        return () => window.clearInterval(timer)
     }, [
-        hasStarted,
         isRunning,
-        remainingSeconds,
+        endTime,
+        hasStarted,
         soundEnabled,
         timerSound,
         soundVolume,
         alertMode,
     ])
+
+    // 重置提示音觸發狀態。
+    useEffect(() => {
+        if (!hasStarted) {
+            hasPlayedSound.current = false
+        }
+    }, [hasStarted])
 
     // 切換計時模式。
     const changeMode = useCallback((nextMode: TimerMode) => {
@@ -500,7 +518,7 @@ export default function PomodoroTimer({
                             : 'border-transparent text-text-secondary enabled:hover:text-text-primary'
                             }`}
                     >
-                        {item.label}
+                        {t(item.labelKey)}
                     </button>
                 ))}
             </div>
@@ -517,8 +535,8 @@ export default function PomodoroTimer({
                 <button
                     type="button"
                     onClick={() => setIsSettingsOpen(prev => !prev)}
-                    aria-label="計時設定"
-                    title="計時設定"
+                    aria-label={t('pomodoro.controls.settings')}
+                    title={t('pomodoro.controls.settings')}
                     className={`absolute left-full ml-1 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary sm:ml-3 ${hasStarted ? 'invisible' : ''
                         }`}
                 >
@@ -535,8 +553,8 @@ export default function PomodoroTimer({
             <div className="flex items-center gap-4">
                 <button
                     onClick={resetTimer}
-                    aria-label="重置"
-                    title="重置"
+                    aria-label={t('pomodoro.controls.reset')}
+                    title={t('pomodoro.controls.reset')}
                     className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                 >
                     <RotateCcw size={22} />
@@ -547,10 +565,10 @@ export default function PomodoroTimer({
                     className="h-11 w-28 cursor-pointer rounded-lg bg-primary text-background hover:opacity-80"
                 >
                     {isRunning
-                        ? '暫停'
+                        ? t('pomodoro.controls.pause')
                         : hasStarted
-                            ? '繼續'
-                            : '開始'}
+                            ? t('pomodoro.controls.resume')
+                            : t('pomodoro.controls.start')}
                 </button>
 
                 {isAlertPlaying && (
@@ -559,15 +577,15 @@ export default function PomodoroTimer({
                         onClick={stopAlert}
                         className="cursor-pointer rounded-lg bg-danger px-3 py-2 text-sm text-background transition-colors hover:opacity-80"
                     >
-                        停止提醒
+                        {t('pomodoro.controls.stopAlert')}
                     </button>
                 )}
 
                 <button
                     type="button"
                     onClick={nextPhase}
-                    aria-label="跳過"
-                    title="跳過"
+                    aria-label={t('pomodoro.controls.skip')}
+                    title={t('pomodoro.controls.skip')}
                     className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                 >
                     <SkipForward size={22} />
@@ -595,8 +613,8 @@ export default function PomodoroTimer({
                 <textarea
                     value={focusNote}
                     onChange={e => setFocusNote(e.target.value)}
-                    placeholder="這次專注做了什麼？"
-                    aria-label="本次專注內容"
+                    placeholder={t('pomodoro.note.placeholder')}
+                    aria-label={t('pomodoro.note.label')}
                     rows={2}
                     className="w-full max-w-2xl resize-none rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none transition-colors focus:border-accent"
                 />
@@ -605,7 +623,7 @@ export default function PomodoroTimer({
             {/* 今日專注成果 */}
             <div className="flex flex-col items-center gap-2 pt-4">
                 <div className="text-sm text-text-secondary">
-                    今日專注成果
+                    {t('pomodoro.summary.title')}
                 </div>
 
                 <div className="text-3xl font-bold tabular-nums">
@@ -613,7 +631,10 @@ export default function PomodoroTimer({
                 </div>
 
                 <div className="text-sm text-text-secondary">
-                    累計專注 {todayFocusHours} 小時 {todayFocusMinutes} 分鐘
+                    {t('pomodoro.summary.totalFocus', {
+                        hours: todayFocusHours,
+                        minutes: todayFocusMinutes,
+                    })}
                 </div>
             </div>
 

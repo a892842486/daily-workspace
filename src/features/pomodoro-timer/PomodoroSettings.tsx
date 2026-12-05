@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX, Play } from 'lucide-react'
 import { timerSounds, playTimerSound } from './playTimerSound'
 import type { TimerSound, TimerAlertMode } from './playTimerSound'
+import { useTranslation } from 'react-i18next'
 
 type TimerDurations = {
     focus: number
@@ -26,7 +27,7 @@ type Props = {
 // 三種預設方案。
 const presets = [
     {
-        label: '動起來',
+        labelKey: 'pomodoro.presets.active',
         time: '15/3',
         durations: {
             focus: 15 * 60,
@@ -35,7 +36,7 @@ const presets = [
         },
     },
     {
-        label: '經典',
+        labelKey: 'pomodoro.presets.classic',
         time: '25/5',
         durations: {
             focus: 25 * 60,
@@ -44,7 +45,7 @@ const presets = [
         },
     },
     {
-        label: '沉浸',
+        labelKey: 'pomodoro.presets.immersion',
         time: '50/10',
         durations: {
             focus: 50 * 60,
@@ -52,13 +53,20 @@ const presets = [
             longBreak: 20 * 60,
         },
     },
-]
+] satisfies {
+    labelKey:
+    | 'pomodoro.presets.active'
+    | 'pomodoro.presets.classic'
+    | 'pomodoro.presets.immersion'
+    time: string
+    durations: TimerDurations
+}[]
 
 // 三種時間設定欄位。
 const fields = [
-    { id: 'focus', label: '專注' },
-    { id: 'shortBreak', label: '短休息' },
-    { id: 'longBreak', label: '長休息' },
+    { id: 'focus', labelKey: 'pomodoro.modes.focus' },
+    { id: 'shortBreak', labelKey: 'pomodoro.modes.shortBreak' },
+    { id: 'longBreak', labelKey: 'pomodoro.modes.longBreak' },
 ] as const
 
 // 可編輯的兩位數時間欄位。
@@ -154,6 +162,8 @@ export default function PomodoroSettings({
     alertMode,
     onAlertModeChange,
 }: Props) {
+    const { t } = useTranslation()
+
     // 更新指定模式的分鐘與秒數。
     const updateTime = (
         mode: keyof TimerDurations,
@@ -178,7 +188,7 @@ export default function PomodoroSettings({
 
                     return (
                         <button
-                            key={preset.label}
+                            key={t(preset.labelKey)}
                             type="button"
                             onClick={() => onChange(preset.durations)}
                             className={`cursor-pointer rounded-lg border px-2 py-3 transition-colors ${isSelected
@@ -187,7 +197,7 @@ export default function PomodoroSettings({
                                 }`}
                         >
                             <div className="text-sm font-medium">
-                                {preset.label}
+                                {t(preset.labelKey)}
                             </div>
                             <div className="text-xs text-text-secondary">
                                 {preset.time}
@@ -205,12 +215,12 @@ export default function PomodoroSettings({
                         className="flex items-center justify-between"
                     >
                         <span className="text-sm text-text-secondary">
-                            {field.label}
+                            {t(field.labelKey)}
                         </span>
 
                         <div className="flex items-center rounded-lg border border-border bg-surface-secondary px-3 py-2">
                             <TimeInput
-                                label={`${field.label}分鐘`}
+                                label={`${t(field.labelKey)} ${t('pomodoro.minutes')}`}
                                 value={Math.floor(durations[field.id] / 60)}
                                 max={99}
                                 onChange={minutes =>
@@ -225,7 +235,7 @@ export default function PomodoroSettings({
                             <span>:</span>
 
                             <TimeInput
-                                label={`${field.label}秒數`}
+                                label={`${t(field.labelKey)} ${t('pomodoro.seconds')}`}
                                 value={durations[field.id] % 60}
                                 max={59}
                                 onChange={seconds =>
@@ -248,12 +258,12 @@ export default function PomodoroSettings({
                         ? <Volume2 size={18} />
                         : <VolumeX size={18} />}
 
-                    <span>計時結束提示音</span>
+                    <span>{t('pomodoro.sound.enabled')}</span>
 
                     <button
                         type="button"
                         role="switch"
-                        aria-label="計時結束提示音"
+                        aria-label="t('pomodoro.sound.enabled')"
                         aria-checked={soundEnabled}
                         onClick={() => onSoundEnabledChange(!soundEnabled)}
                         className={`re<span className="w-10 text-right tabular-nums text-text-secondary">Enabled ? 'bg-primary' : 'bg-surface-secondary'
@@ -271,7 +281,7 @@ export default function PomodoroSettings({
                         {/* 提示音種類 */}
                         <div className="flex items-center gap-3 text-sm">
                             <label htmlFor="timer-sound">
-                                提示音
+                                {t('pomodoro.sound.sound')}
                             </label>
 
                             <select
@@ -284,7 +294,7 @@ export default function PomodoroSettings({
                             >
                                 {timerSounds.map(sound => (
                                     <option key={sound.id} value={sound.id}>
-                                        {sound.label}
+                                        {t(`pomodoro.sound.sounds.${sound.id}`)}
                                     </option>
                                 ))}
                             </select>
@@ -293,7 +303,7 @@ export default function PomodoroSettings({
                         {/* 音量調整 */}
                         <div className="flex items-center gap-3 text-sm">
                             <label htmlFor="timer-volume">
-                                音量
+                                {t('pomodoro.sound.volume')}
                             </label>
 
                             <input
@@ -317,7 +327,7 @@ export default function PomodoroSettings({
                         {/* 提醒方式 */}
                         <div className="flex items-center gap-3 text-sm">
                             <label htmlFor="timer-alert-mode">
-                                提醒方式
+                                {t('pomodoro.sound.alertMode')}
                             </label>
 
                             <select
@@ -328,13 +338,13 @@ export default function PomodoroSettings({
                                 }
                                 className="min-w-0 flex-1 cursor-pointer rounded-md border border-border bg-surface px-3 py-2 text-text-primary outline-none focus:border-accent"
                             >
-                                <option value="1">響鈴 1 次</option>
-                                <option value="2">響鈴 2 次</option>
-                                <option value="3">響鈴 3 次</option>
-                                <option value="4">響鈴 4 次</option>
-                                <option value="5">響鈴 5 次</option>
-                                <option value="10s">響鈴 10 秒</option>
-                                <option value="30s">響鈴 30 秒</option>
+                                <option value="1">{t('pomodoro.sound.ringCount', { count: 1 })}</option>
+                                <option value="2">{t('pomodoro.sound.ringCount', { count: 2 })}</option>
+                                <option value="3">{t('pomodoro.sound.ringCount', { count: 3 })}</option>
+                                <option value="4">{t('pomodoro.sound.ringCount', { count: 4 })}</option>
+                                <option value="5">{t('pomodoro.sound.ringCount', { count: 5 })}</option>
+                                <option value="10s">{t('pomodoro.sound.ring10Seconds')}</option>
+                                <option value="30s">{t('pomodoro.sound.ring30Seconds')}</option>
                             </select>
                         </div>
 
@@ -350,7 +360,7 @@ export default function PomodoroSettings({
                             className="mx-auto flex cursor-pointer items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
                         >
                             <Play size={14} />
-                            試聽
+                            {t('pomodoro.sound.preview')}
                         </button>
                     </>
                 )}

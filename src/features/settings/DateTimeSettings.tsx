@@ -1,4 +1,5 @@
 
+import { useTranslation } from 'react-i18next'
 import {
     ArrowLeft,
     LayoutDashboard,
@@ -16,6 +17,9 @@ import {
 } from './dateTimePreferences'
 import { formatDateTime, formatTime } from '../../utils/formatTime'
 
+// 日期與時間格式預覽用的固定時間。
+const previewTime = new Date(2026, 10, 24, 8, 46).getTime()
+
 type Props = {
     settings: DateTimePreferences
     onChange: (settings: DateTimePreferences) => void
@@ -26,7 +30,7 @@ export default function DateTimeSettings({
     settings,
     onChange,
 }: Props) {
-    const now = Date.now()
+    const { t } = useTranslation()
 
     // 更新單一設定項目。
     function update<K extends keyof DateTimePreferences>(
@@ -37,10 +41,10 @@ export default function DateTimeSettings({
     }
 
     const displayItems = [
-        { key: 'showYear', label: '年份' },
-        { key: 'showDate', label: '月日' },
-        { key: 'showWeek', label: '星期' },
-        { key: 'showTime', label: '時間' },
+        { key: 'showYear', label: 'settings.dateTime.displayItems.year' },
+        { key: 'showDate', label: 'settings.dateTime.displayItems.monthDay' },
+        { key: 'showWeek', label: 'settings.dateTime.displayItems.week' },
+        { key: 'showTime', label: 'settings.dateTime.displayItems.time' },
     ] as const
 
     const selectClass =
@@ -49,7 +53,7 @@ export default function DateTimeSettings({
     return (
         <section className="flex w-full flex-col gap-5">
             <h2 className="text-lg font-semibold">
-                日期與時間
+                {t('settings.dateTime.title')}
             </h2>
 
             {/* 導覽列預覽 */}
@@ -62,7 +66,7 @@ export default function DateTimeSettings({
 
                 {settings.visible && (
                     <span className="ml-auto text-sm text-text-secondary tabular-nums">
-                        {formatDateTime(now, settings)}
+                        {formatDateTime(previewTime, settings)}
                     </span>
                 )}
             </div>
@@ -70,18 +74,18 @@ export default function DateTimeSettings({
             {/* 右上角顯示開關 */}
             <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">
-                    顯示右上角日期時間
+                    {t('settings.dateTime.showDateTime')}
                 </span>
 
                 <button
                     type="button"
                     role="switch"
-                    aria-label="顯示右上角日期時間"
+                    aria-label={t('settings.dateTime.showDateTime')}
                     aria-checked={settings.visible}
                     onClick={() => update('visible', !settings.visible)}
                     className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors ${settings.visible
-                            ? 'bg-primary'
-                            : 'bg-surface-secondary'
+                        ? 'bg-primary'
+                        : 'bg-surface-secondary'
                         }`}
                 >
                     <span
@@ -94,7 +98,7 @@ export default function DateTimeSettings({
             {/* 顯示項目 */}
             <div className="flex flex-col gap-3">
                 <span className="text-sm text-text-secondary">
-                    顯示項目
+                    {t('settings.dateTime.displayItems.title')}
                 </span>
 
                 <div className="flex flex-wrap gap-5">
@@ -111,7 +115,7 @@ export default function DateTimeSettings({
                                 }
                                 className="h-4 w-4 cursor-pointer accent-primary"
                             />
-                            {item.label}
+                            {t(item.label)}
                         </label>
                     ))}
                 </div>
@@ -119,7 +123,7 @@ export default function DateTimeSettings({
 
             {/* 日期格式 */}
             <label className="flex items-center justify-between gap-3 text-sm">
-                日期格式
+                {t('settings.dateTime.dateFormat')}
 
                 <select
                     value={settings.dateFormat}
@@ -128,15 +132,15 @@ export default function DateTimeSettings({
                     }
                     className={selectClass}
                 >
-                    <option value="slash">2026/11/24</option>
-                    <option value="chinese">2026年11月24日</option>
-                    <option value="reverse">24/11/2026</option>
+                    <option value="slash">{t('settings.dateTime.dateFormats.slash')}</option>
+                    <option value="chinese">{t('settings.dateTime.dateFormats.chinese')}</option>
+                    <option value="reverse">{t('settings.dateTime.dateFormats.reverse')}</option>
                 </select>
             </label>
 
             {/* 星期格式 */}
             <label className="flex items-center justify-between gap-3 text-sm">
-                星期格式
+                {t('settings.dateTime.weekFormat')}
 
                 <select
                     value={settings.weekFormat}
@@ -145,16 +149,19 @@ export default function DateTimeSettings({
                     }
                     className={selectClass}
                 >
-                    <option value="short">(二)</option>
-                    <option value="week">(週二)</option>
-                    <option value="full">星期二</option>
-                    <option value="english">(Tue)</option>
+                    <option value="short">{t('settings.dateTime.weekFormats.short')}</option>
+                    <option value="week">{t('settings.dateTime.weekFormats.week')}</option>
+                    <option value="full">{t('settings.dateTime.weekFormats.full')}</option>
+                    <option value="english">{t('settings.dateTime.weekFormats.english')}</option>
+                    <option value="japanese">
+                        {t('settings.dateTime.weekFormats.japanese')}
+                    </option>
                 </select>
             </label>
 
             {/* 時間格式 */}
             <label className="flex items-center justify-between gap-3 text-sm">
-                時間格式
+                {t('settings.dateTime.timeFormat')}
 
                 <select
                     value={settings.timeFormat}
@@ -163,10 +170,10 @@ export default function DateTimeSettings({
                     }
                     className={selectClass}
                 >
-                    <option value="casual">生活口語</option>
-                    <option value="chinese">上午／下午</option>
-                    <option value="english">AM / PM</option>
-                    <option value="24">24 小時制</option>
+                    <option value="casual">{t('settings.dateTime.timeFormats.casual')}</option>
+                    <option value="chinese">{t('settings.dateTime.timeFormats.chinese')}</option>
+                    <option value="english">{t('settings.dateTime.timeFormats.english')}</option>
+                    <option value="24">{t('settings.dateTime.timeFormats.format24')}</option>
                 </select>
             </label>
 
@@ -174,7 +181,7 @@ export default function DateTimeSettings({
             {settings.timeFormat !== '24' && (
                 <label className="flex cursor-pointer items-center justify-between">
                     <div className="flex flex-col gap-1">
-                        <span className="text-sm">小時補零</span>
+                        <span className="text-sm">{t('settings.dateTime.padHour')}</span>
                         <span className="text-xs text-text-secondary">
                             8:46 → 08:46
                         </span>
@@ -194,20 +201,20 @@ export default function DateTimeSettings({
             {/* 專注紀錄預覽 */}
             <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3">
                 <span className="w-24 shrink-0 text-sm text-text-secondary tabular-nums">
-                    {formatTime(now, settings)}
+                    {formatTime(previewTime, settings)}
                 </span>
 
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
 
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex items-center gap-3 text-sm">
-                        <span>50 分鐘</span>
+                        <span>{t('settings.dateTime.focusPreview.duration')}</span>
                         <span className="ml-auto">🍅 2</span>
                         <X size={14} className="text-text-secondary" />
                     </div>
 
                     <span className="text-sm text-text-secondary">
-                        開發 Daily Workspace
+                        {t('settings.dateTime.focusPreview.task')}
                     </span>
                 </div>
             </div>
@@ -218,7 +225,7 @@ export default function DateTimeSettings({
                 onClick={() => onChange({ ...defaultDateTimeSettings })}
                 className="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
             >
-                恢復預設值
+                {t('settings.dateTime.restoreDefaults')}
             </button>
         </section>
     )

@@ -1,9 +1,12 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import AddButton from '../../components/AddButton'
 import NoteCard, { type Note } from './NoteCard'
 
 export default function FreeNotes() {
+  const { t } = useTranslation()
+
   // 初始化便籤：優先讀取 localStorage，沒有紀錄則使用空陣列。
   const [notes, setNotes] = useState<Note[]>(() => {
     const savedNotes = localStorage.getItem('notes')
@@ -57,7 +60,7 @@ export default function FreeNotes() {
 
   // 刪除便籤。
   const deleteNote = (id: string) => {
-    if (!window.confirm('確定要刪除這張便籤嗎？')) return
+    if (!window.confirm(t('freeNotes.deleteConfirm'))) return
 
     setNotes(prev => prev.filter(note => note.id !== id))
   }
@@ -87,7 +90,7 @@ export default function FreeNotes() {
 
   return (
     <div>
-      <AddButton onClick={addNote}>+ 新增便籤</AddButton>
+      <AddButton onClick={addNote}>+ {t('freeNotes.addNote')}</AddButton>
 
       {/* 自由便籤網格 */}
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">

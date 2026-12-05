@@ -1,4 +1,6 @@
 
+import { useTranslation } from 'react-i18next'
+
 // 工作任務的資料結構。
 export type Task = {
   id: string
@@ -28,6 +30,8 @@ export default function TaskCard({
   onDelete,
   onTitleChange,
 }: TaskCardProps) {
+  const { t } = useTranslation()
+
   return (
     <div
       draggable
@@ -57,8 +61,8 @@ export default function TaskCard({
       {/* 刪除任務按鈕 */}
       <button
         onClick={() => onDelete(task.id)}
-        aria-label="刪除任務"
-        title="刪除任務"
+        aria-label={t('kanban.deleteTask')}
+        title={t('kanban.deleteTask')}
         className="absolute top-2 right-3 cursor-pointer text-lg text-text-secondary hover:text-danger"
       >
         ×

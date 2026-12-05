@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import AddButton from '../../components/AddButton'
 import { getWorkspaceDate } from '../../utils/getWorkspaceDate'
 
@@ -10,6 +11,7 @@ type ChecklistItem = {
 }
 
 export default function DailyChecklist() {
+    const { t } = useTranslation()
     const [isChecklistOpen, setIsChecklistOpen] = useState(false)
 
     // 記錄目前正在拖曳的項目。
@@ -73,7 +75,7 @@ export default function DailyChecklist() {
     useEffect(() => {
         localStorage.setItem('dailyChecklistItems', JSON.stringify(items))
         localStorage.setItem('dailyChecklistDate', checklistDate)
-    }, [checklistData])
+    }, [items, checklistDate])
 
     const addItem = () => {
         const newItem: ChecklistItem = {
@@ -102,7 +104,7 @@ export default function DailyChecklist() {
     }
 
     const deleteItem = (id: string) => {
-        if (!window.confirm('確定要刪除這項打卡嗎？')) return
+        if (!window.confirm(t('dailyChecklist.deleteConfirm'))) return
 
         setItems(prev => prev.filter(item => item.id !== id))
     }
@@ -136,14 +138,14 @@ export default function DailyChecklist() {
                 className="flex w-full cursor-pointer items-center justify-between p-4 text-left"
             >
                 <span className="font-medium">
-                    每日打卡　{completedCount} / {items.length}
+                    {t('dailyChecklist.title')} {completedCount} / {items.length}
                 </span>
                 <span>{isChecklistOpen ? '⌃' : '⌄'}</span>
             </button>
 
             {isChecklistOpen && (
                 <div className="border-t border-border p-4">
-                    <AddButton onClick={addItem}>+ 新增打卡</AddButton>
+                    <AddButton onClick={addItem}>+ {t('dailyChecklist.add')}</AddButton>
 
                     <div className="space-y-3">
                         {items.map(item => (
@@ -207,7 +209,7 @@ export default function DailyChecklist() {
 
                                     <span
                                         className="cursor-grab select-none text-text-secondary active:cursor-grabbing"
-                                        title="拖曳排序"
+                                        title={t('dailyChecklist.dragSort')}
                                     >
                                         ⠿
                                     </span>
@@ -216,7 +218,7 @@ export default function DailyChecklist() {
                                         type="button"
                                         onClick={() => deleteItem(item.id)}
                                         className="cursor-pointer text-text-secondary hover:text-danger"
-                                        aria-label="刪除打卡項目"
+                                        aria-label={t('dailyChecklist.deleteItem')}
                                     >
                                         ✕
                                     </button>

@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import WorkHistory from '../work-history/WorkHistory'
 import { getWorkspaceDate } from '../../utils/getWorkspaceDate'
@@ -10,7 +11,15 @@ import type { DateTimePreferences } from '../settings/dateTimePreferences'
 import type { Task } from '../kanban/TaskCard'
 import type { EventRecord } from '../event-records/EventRecord'
 
-const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+const weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+] as const
 
 type Props = {
     focusRecords: FocusRecord[]
@@ -59,6 +68,8 @@ export default function Calendar({
     deleteFocusRecord,
     updateDailyTitle,
 }: Props) {
+    const { t } = useTranslation()
+
     // 使用工作區日期作為今天。
     const today = getWorkspaceDate()
 
@@ -135,22 +146,25 @@ export default function Calendar({
                 <button
                     type="button"
                     onClick={() => changeMonth(-1)}
-                    aria-label="上個月"
-                    title="上個月"
+                    aria-label={t('calendar.previousMonth')}
+                    title={t('calendar.previousMonth')}
                     className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:bg-surface-secondary"
                 >
                     <ChevronLeft size={20} />
                 </button>
 
                 <h2 className="text-lg font-semibold tabular-nums">
-                    {year} 年 {month + 1} 月
+                    {t('calendar.monthTitle', {
+                        year,
+                        month: month + 1,
+                    })}
                 </h2>
 
                 <button
                     type="button"
                     onClick={() => changeMonth(1)}
-                    aria-label="下個月"
-                    title="下個月"
+                    aria-label={t('calendar.nextMonth')}
+                    title={t('calendar.nextMonth')}
                     className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:bg-surface-secondary"
                 >
                     <ChevronRight size={20} />
@@ -161,7 +175,7 @@ export default function Calendar({
                     onClick={goToToday}
                     className="ml-auto cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-surface-secondary"
                 >
-                    今天
+                    {t('calendar.today')}
                 </button>
             </div>
 
@@ -175,7 +189,7 @@ export default function Calendar({
                             className={`py-3 text-center text-sm text-text-secondary ${index >= 5 ? 'bg-surface-secondary' : ''
                                 }`}
                         >
-                            {day}
+                            {t(`calendar.weekdays.${day}`)}
                         </div>
                     ))}
                 </div>
