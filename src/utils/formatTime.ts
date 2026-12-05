@@ -1,17 +1,19 @@
 
+
+import i18n from '../i18n'
 import {
     getDateTimeSettings,
     type DateTimePreferences,
 } from '../features/settings/dateTimePreferences'
 
-// 取得生活口語的中文時段。
+// 取得生活口語的時段。
 function getCasualPeriod(hour: number): string {
-    if (hour < 3) return '半夜'
-    if (hour < 6) return '凌晨'
-    if (hour < 11) return '早上'
-    if (hour < 13) return '中午'
-    if (hour < 18) return '下午'
-    return '晚上'
+    if (hour < 3) return i18n.t('dateTime.casualPeriods.lateNight')
+    if (hour < 6) return i18n.t('dateTime.casualPeriods.earlyMorning')
+    if (hour < 11) return i18n.t('dateTime.casualPeriods.morning')
+    if (hour < 13) return i18n.t('dateTime.casualPeriods.noon')
+    if (hour < 18) return i18n.t('dateTime.casualPeriods.afternoon')
+    return i18n.t('dateTime.casualPeriods.evening')
 }
 
 // 根據設定轉換時間顯示格式。
@@ -46,7 +48,7 @@ export function formatTime(
         return `${time} ${hour < 12 ? 'AM' : 'PM'}`
     }
 
-    // 生活口語。
+    // 生活口語，依照目前介面語言翻譯。
     return `${getCasualPeriod(hour)} ${time}`
 }
 
@@ -105,6 +107,9 @@ function formatWeek(
         case 'english':
             return `(${englishWeekdays[day]})`
 
+        case 'japanese':
+            return `${weekday}曜日`
+
         default:
             return `(${weekday})`
     }
@@ -123,3 +128,4 @@ export function formatDateTime(
         settings.showTime ? formatTime(timestamp, settings) : '',
     ].filter(Boolean).join(' ')
 }
+

@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { calculateTomatoes } from '../pomodoro-timer/calculateTomatoes'
 import { getWorkspaceDate } from '../../utils/getWorkspaceDate'
@@ -76,6 +77,8 @@ export default function WorkHistory({
     onUpdateTask,
     onDeleteTask,
 }: Props) {
+    const { t } = useTranslation()
+
     // 控制專注紀錄是否展開。
     const [isOpen, setIsOpen] = useState(defaultOpen)
 
@@ -165,7 +168,7 @@ export default function WorkHistory({
         }
 
         if (date.getTime() > now) {
-            window.alert('紀錄時間不可晚於目前時間。')
+            window.alert(t('workHistory.futureTimeError'))
             return null
         }
 
@@ -236,11 +239,11 @@ export default function WorkHistory({
     // 確認並刪除灰色膠囊的原始資料。
     const deleteHistoryItem = (item: HistoryItem) => {
         if (item.type === 'task') {
-            if (!window.confirm('確定要刪除這筆待辦事項嗎？')) return
+            if (!window.confirm(t('workHistory.deleteTaskConfirm'))) return
 
             onDeleteTask(item.record.id)
         } else if (item.type === 'event') {
-            if (!window.confirm('確定要刪除這筆生活紀錄嗎？')) return
+            if (!window.confirm(t('workHistory.deleteEventConfirm'))) return
 
             onDeleteEvent(item.record.id)
         }
@@ -273,11 +276,11 @@ export default function WorkHistory({
                 ) : (
                     <span className="font-medium">
                         {workspaceDate === getWorkspaceDate()
-                            ? '今日活動紀錄'
-                            : '活動紀錄'}
+                            ? t('workHistory.todayTitle')
+                            : t('workHistory.title')}
 
                         <span className="ml-2 text-sm font-normal text-text-secondary">
-                            {historyItems.length} 筆
+                            {t('workHistory.recordCount', { count: historyItems.length })}
                         </span>
                     </span>
                 )}
@@ -296,8 +299,8 @@ export default function WorkHistory({
                             type="text"
                             value={dailyTitle}
                             onChange={e => onUpdateDailyTitle(e.target.value)}
-                            placeholder="一句話說這天做了什麼吧"
-                            aria-label="每日標題"
+                            placeholder={t('workHistory.dailyTitlePlaceholder')}
+                            aria-label={t('workHistory.dailyTitleLabel')}
                             className="mb-4 w-full rounded-lg border border-border bg-surface text-text-primary px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
                         />
 
@@ -313,7 +316,7 @@ export default function WorkHistory({
                                     }
                                     className="w-full cursor-pointer rounded-md border border-dashed border-border py-2 text-sm text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
                                 >
-                                    ＋ 補登專注紀錄
+                                    ＋ {t('workHistory.addFocus')}
                                 </button>
 
                                 <button
@@ -325,7 +328,7 @@ export default function WorkHistory({
                                     }
                                     className="w-full cursor-pointer rounded-md border border-dashed border-border py-2 text-sm text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
                                 >
-                                    ＋ 生活紀錄
+                                    ＋ {t('workHistory.addEvent')}
                                 </button>
                             </div>
 
@@ -345,8 +348,8 @@ export default function WorkHistory({
                                         <label className="space-y-1 text-sm">
                                             <span className="text-text-secondary">
                                                 {formMode === 'focus'
-                                                    ? '結算時間'
-                                                    : '紀錄時間'}
+                                                    ? t('workHistory.focusTime')
+                                                    : t('workHistory.eventTime')}
                                             </span>
 
                                             <input
@@ -360,7 +363,7 @@ export default function WorkHistory({
                                         {formMode === 'focus' && (
                                             <label className="space-y-1 text-sm">
                                                 <span className="text-text-secondary">
-                                                    專注分鐘數
+                                                    {t('workHistory.focusMinutes')}
                                                 </span>
 
                                                 <input
@@ -379,8 +382,8 @@ export default function WorkHistory({
                                         <textarea
                                             value={manualNote}
                                             onChange={e => setManualNote(e.target.value)}
-                                            placeholder="專注內容（選填）"
-                                            aria-label="專注內容"
+                                            placeholder={t('workHistory.focusNotePlaceholder')}
+                                            aria-label={t('workHistory.focusNoteLabel')}
                                             rows={Math.min(3, manualNote.split('\n').length)}
                                             className="block w-full resize-none rounded-md border border-border bg-surface-secondary text-text-primary px-3 py-2 text-sm outline-none focus:border-accent"
                                         />
@@ -389,8 +392,8 @@ export default function WorkHistory({
                                             type="text"
                                             value={manualNote}
                                             onChange={e => setManualNote(e.target.value)}
-                                            placeholder="發生了什麼事？"
-                                            aria-label="生活紀錄內容"
+                                            placeholder={t('workHistory.eventPlaceholder')}
+                                            aria-label={t('workHistory.eventLabel')}
                                             className="w-full rounded-md border border-border bg-surface-secondary text-text-primary px-3 py-2 text-sm outline-none focus:border-accent"
                                         />
                                     )}
@@ -409,7 +412,7 @@ export default function WorkHistory({
                                             onClick={closeForm}
                                             className="ml-auto cursor-pointer px-3 py-2 text-sm text-text-secondary hover:text-text-primary"
                                         >
-                                            取消
+                                            {t('workHistory.cancel')}
                                         </button>
 
                                         <button
@@ -423,7 +426,7 @@ export default function WorkHistory({
                                             }
                                             className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm text-background hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
-                                            新增紀錄
+                                            {t('workHistory.addRecord')}
                                         </button>
                                     </div>
                                 </form>
@@ -433,7 +436,7 @@ export default function WorkHistory({
                         {/* 空白狀態 */}
                         {historyItems.length === 0 && (
                             <div className="px-4 py-6 text-center text-sm text-text-secondary">
-                                尚無活動紀錄
+                                {t('workHistory.empty')}
                             </div>
                         )}
 
@@ -459,7 +462,7 @@ export default function WorkHistory({
                                                 onChange={e =>
                                                     updateHistoryTime(item, e.target.value)
                                                 }
-                                                aria-label="修改紀錄時間"
+                                                aria-label={t('workHistory.editTime')}
                                                 className="absolute inset-0 w-full cursor-pointer bg-transparent opacity-0 outline-none focus:opacity-100"
                                             />
                                         </div>
@@ -485,7 +488,9 @@ export default function WorkHistory({
                                     <div className="min-w-0 flex-1 space-y-2 pb-4">
                                         <div className="flex items-center gap-3 pt-1 text-sm">
                                             <span>
-                                                {Math.floor(item.record.elapsedSeconds / 60)} 分鐘
+                                                {t('workHistory.focusDuration', {
+                                                    minutes: Math.floor(item.record.elapsedSeconds / 60),
+                                                })}
                                             </span>
 
                                             <span className="ml-auto">
@@ -495,8 +500,8 @@ export default function WorkHistory({
                                             <button
                                                 type="button"
                                                 onClick={() => onDelete(item.record.id)}
-                                                aria-label="刪除專注紀錄"
-                                                title="刪除專注紀錄"
+                                                aria-label={t('workHistory.deleteFocus')}
+                                                title={t('workHistory.deleteFocus')}
                                                 className="cursor-pointer text-text-secondary transition-colors hover:text-danger"
                                             >
                                                 <X size={16} />
@@ -506,8 +511,8 @@ export default function WorkHistory({
                                         <textarea
                                             value={item.record.note ?? ''}
                                             onChange={e => onUpdateNote(item.record.id, e.target.value)}
-                                            placeholder="專注內容（選填）"
-                                            aria-label="專注內容"
+                                            placeholder={t('workHistory.focusNotePlaceholder')}
+                                            aria-label={t('workHistory.focusNoteLabel')}
                                             rows={Math.min(3, (item.record.note ?? '').split('\n').length)}
                                             className="block w-full resize-none overflow-y-auto rounded-md border border-transparent bg-surface text-text-primary px-2 py-1 text-sm leading-5 outline-none transition-colors placeholder:text-text-secondary hover:border-border focus:border-accent"
                                         />
@@ -522,7 +527,7 @@ export default function WorkHistory({
                                                 onChange={e =>
                                                     updateHistoryTitle(item, e.target.value)
                                                 }
-                                                aria-label="紀錄內容"
+                                                aria-label={t('workHistory.recordContent')}
                                                 className="w-full border-none bg-transparent outline-none"
                                             />
                                         </div>
@@ -530,8 +535,8 @@ export default function WorkHistory({
                                         <button
                                             type="button"
                                             onClick={() => deleteHistoryItem(item)}
-                                            aria-label="刪除紀錄"
-                                            title="刪除紀錄"
+                                            aria-label={t('workHistory.deleteRecord')}
+                                            title={t('workHistory.deleteRecord')}
                                             className="shrink-0 cursor-pointer text-text-secondary transition-colors hover:text-danger"
                                         >
                                             <X size={16} />

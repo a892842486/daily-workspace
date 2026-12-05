@@ -1,4 +1,6 @@
 
+import { useTranslation } from 'react-i18next'
+
 // 初始化便籤：優先讀取 localStorage，沒有紀錄則使用空陣列。
 // JSON.parse()：將儲存的 JSON 字串轉回 JavaScript 陣列。
 // Note：定義每張便籤的資料結構。
@@ -33,6 +35,8 @@ export default function NoteCard({
   onDelete,
   onContentChange,
 }: NoteCardProps) {
+  const { t } = useTranslation()
+
   return (
     <div
       draggable
@@ -69,18 +73,18 @@ export default function NoteCard({
         <select
           value={note.size}
           onChange={e => onSizeChange(note.id, e.target.value as Note['size'])}
-          aria-label="便籤尺寸"
+          aria-label={t('freeNotes.size')}
           className="cursor-pointer bg-transparent text-xs text-text-secondary outline-none"
         >
-          <option value="small">小</option>
-          <option value="medium">中</option>
-          <option value="large">大</option>
+          <option value="small">{t('freeNotes.sizes.small')}</option>
+          <option value="medium">{t('freeNotes.sizes.medium')}</option>
+          <option value="large">{t('freeNotes.sizes.large')}</option>
         </select>
 
         {/* 拖曳提示：整張卡片都可以拖曳，此圖示僅作為視覺提示。 */}
         <span
-          title="按住便籤拖曳排序"
-          aria-label="可拖曳排序"
+          title={t('freeNotes.dragSort')}
+          aria-label={t('freeNotes.draggable')}
           className="cursor-grab select-none text-lg leading-none text-text-secondary"
         >
           ⠿
@@ -88,8 +92,8 @@ export default function NoteCard({
 
         <button
           onClick={() => onDelete(note.id)}
-          aria-label="刪除便籤"
-          title="刪除便籤"
+          aria-label={t('freeNotes.deleteNote')}
+          title={t('freeNotes.deleteNote')}
           className="cursor-pointer text-lg text-text-secondary hover:text-danger"
         >
           ×
@@ -101,7 +105,7 @@ export default function NoteCard({
         value={note.content}
         onChange={e => onContentChange(note.id, e.target.value)}
         placeholder=""
-        aria-label="便籤內容"
+        aria-label={t('freeNotes.content')}
         className="min-h-32 w-full resize-none bg-transparent outline-none"
       />
     </div>

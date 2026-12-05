@@ -1,12 +1,15 @@
 
 import { useEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   onDisplayTimeChange: (displayTime: string | null) => void
 }
 
 function Stopwatch({ onDisplayTimeChange }: Props) {
+  const { t } = useTranslation()
+
   const [elapsedMs, setElapsedMs] = useState(0)
   const [startTime, setStartTime] = useState<number | null>(null)
   const [now, setNow] = useState(0)
@@ -78,8 +81,8 @@ function Stopwatch({ onDisplayTimeChange }: Props) {
       <div className="flex items-center justify-center gap-4">
         <button
           onClick={handleReset}
-          aria-label="重置"
-          title="重置"
+          aria-label={t('stopwatch.reset')}
+          title={t('stopwatch.reset')}
           className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
         >
           <RotateCcw size={22} />
@@ -90,10 +93,10 @@ function Stopwatch({ onDisplayTimeChange }: Props) {
           className="h-11 w-28 cursor-pointer rounded-lg bg-primary text-background hover:opacity-80"
         >
           {startTime !== null
-            ? '暫停'
+            ? t('stopwatch.pause')
             : elapsedMs > 0
-              ? '繼續'
-              : '開始'}
+              ? t('stopwatch.resume')
+              : t('stopwatch.start')}
         </button>
 
         {/* 佔位 */}

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import DailyChecklist from './features/daily-checklist/DailyChecklist'
 import KanbanBoard from './features/kanban/KanbanBoard'
@@ -68,6 +69,42 @@ type Font =
 
 const FONT_KEY = 'workspaceFont'
 
+// 頁面識別值。
+type Page =
+  | 'workspace'
+  | 'calendar'
+  | 'settings'
+  | 'stopwatch'
+  | 'countdown'
+  | 'pomodoro'
+
+// 舊版頁面名稱對照，確保既有 localStorage 資料相容。
+const PAGE_MIGRATION: Record<string, Page> = {
+  '工作區': 'workspace',
+  '日曆': 'calendar',
+  '設定': 'settings',
+  '碼表': 'stopwatch',
+  '倒數計時': 'countdown',
+  '寬鬆番茄鐘': 'pomodoro',
+  workspace: 'workspace',
+  calendar: 'calendar',
+  settings: 'settings',
+  stopwatch: 'stopwatch',
+  countdown: 'countdown',
+  pomodoro: 'pomodoro',
+}
+
+// 工作區頁籤識別值。
+type WorkspaceTab = 'tasks' | 'notes'
+
+// 舊版工作區頁籤名稱對照。
+const WORKSPACE_TAB_MIGRATION: Record<string, WorkspaceTab> = {
+  '工作代辦': 'tasks',
+  '自由便籤': 'notes',
+  tasks: 'tasks',
+  notes: 'notes',
+}
+
 const fontFamilies: Record<Font, string> = {
   system: 'inherit',
   'noto-sans': '"Noto Sans TC", sans-serif',
@@ -82,19 +119,24 @@ const fontFamilies: Record<Font, string> = {
 }
 
 function App() {
+  // 在 App 元件內取得 t
+  const { t } = useTranslation()
+
   // useState：管理 React 狀態，狀態改變時會重新渲染畫面。
   // [狀態, 更新函式] = useState(初始值)
 
   // 讀取上次停留的頁面；若沒有紀錄，預設進入工作區。
   // 使用 () => ... 延遲初始化，避免每次渲染都重新讀取 localStorage。
-  const [page, setPage] = useState(() => {
-    return localStorage.getItem('page') || '工作區'
+  const [page, setPage] = useState<Page>(() => {
+    const savedPage = localStorage.getItem('page')
+    return PAGE_MIGRATION[savedPage ?? ''] ?? 'workspace'
   })
 
   // 工作區內部頁籤：工作代辦／自由便籤。
   // 讀取上次選擇的工作區頁籤；沒有紀錄時預設工作代辦。
-  const [workspaceTab, setWorkspaceTab] = useState(() => {
-    return localStorage.getItem('workspaceTab') || '工作代辦'
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>(() => {
+    const savedTab = localStorage.getItem('workspaceTab')
+    return WORKSPACE_TAB_MIGRATION[savedTab ?? ''] ?? 'tasks'
   })
 
   // new Date()：取得目前日期時間。
@@ -293,14 +335,14 @@ function App() {
             label="🍅"
             displayTime={timerDisplayInfo?.displayTime ?? '--:--'}
             isRunning={timerDisplayInfo?.isRunning ?? false}
-            onClick={() => setPage('寬鬆番茄鐘')}
+            onClick={() => setPage('pomodoro')}
           />
 
           {/* Stopwatch */}
           {!hideStopwatch && (
             <button
-              onClick={() => setPage('碼表')}
-              title="碼表"
+              onClick={() => setPage('stopwatch')}
+              title={t('navigation.stopwatch')}
               className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
             >
               <StopwatchIcon size={18} />
@@ -315,8 +357,8 @@ function App() {
           {/* Countdown */}
           {!hideCountdown && (
             <button
-              onClick={() => setPage('倒數計時')}
-              title="倒數計時"
+              onClick={() => setPage('countdown')}
+              title={t('navigation.countdown')}
               className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
             >
               <Timer size={18} />
@@ -333,8 +375,8 @@ function App() {
 
           {/* Workspace */}
           <button
-            onClick={() => setPage('工作區')}
-            title="工作區"
+            onClick={() => setPage('workspace')}
+            title={t('navigation.workspace')}
             className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
           >
             <LayoutDashboard size={18} />
@@ -342,8 +384,8 @@ function App() {
 
           {/* Calendar */}
           <button
-            onClick={() => setPage('日曆')}
-            title="日歷"
+            onClick={() => setPage('calendar')}
+            title={t('navigation.calendar')}
             className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
           >
             <CalendarDays size={18} />
@@ -351,8 +393,8 @@ function App() {
 
           {/* Settings */}
           <button
-            onClick={() => setPage('設定')}
-            title="設定"
+            onClick={() => setPage('settings')}
+            title={t('navigation.settings')}
             className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
 
           >
@@ -371,7 +413,7 @@ function App() {
       {/* 主要內容 */}
       <main className="p-6">
         {/* 三元運算子：條件 ? 成立時顯示 : 不成立時顯示 */}
-        {page === '工作區' ? (
+        {page === 'workspace' ? (
           <div>
             {/* 每日打卡 */}
             <DailyChecklist />
@@ -379,27 +421,27 @@ function App() {
             {/* 工作區頁籤：依 workspaceTab 決定選取樣式。 */}
             <div className="mb-6 flex gap-4 border-b border-border">
               <button
-                onClick={() => setWorkspaceTab('工作代辦')}
-                className={`cursor-pointer pb-2 ${workspaceTab === '工作代辦'
+                onClick={() => setWorkspaceTab('tasks')}
+                className={`cursor-pointer pb-2 ${workspaceTab === 'tasks'
                   ? 'border-b-2 border-accent font-bold text-text-primary'
                   : 'text-text-secondary'
                   }`}
               >
-                工作代辦
+                {t('workspaceTabs.tasks')}
               </button>
 
               <button
-                onClick={() => setWorkspaceTab('自由便籤')}
-                className={`cursor-pointer pb-2 ${workspaceTab === '自由便籤'
+                onClick={() => setWorkspaceTab('notes')}
+                className={`cursor-pointer pb-2 ${workspaceTab === 'notes'
                   ? 'border-b-2 border-accent font-bold text-text-primary'
                   : 'text-text-secondary'
                   }`}
               >
-                自由便籤
+                {t('workspaceTabs.notes')}
               </button>
             </div>
             {/* 根據 workspaceTab 切換工作代辦／自由便籤。 */}
-            {workspaceTab === '自由便籤' ? (
+            {workspaceTab === 'notes' ? (
               <FreeNotes />
             ) : (
               <KanbanBoard
@@ -413,7 +455,7 @@ function App() {
               />
             )}
           </div>
-        ) : page === '日曆' ? (
+        ) : page === 'calendar' ? (
           <Calendar
             focusRecords={focusRecords}
             tasks={tasks}
@@ -430,7 +472,7 @@ function App() {
             deleteFocusRecord={deleteFocusRecord}
             updateDailyTitle={updateDailyTitle}
           />
-        ) : page === '設定' ? (
+        ) : page === 'settings' ? (
           <Settings
             dateTimeSettings={dateTimeSettings}
             onDateTimeSettingsChange={setDateTimeSettings}
@@ -456,11 +498,11 @@ function App() {
             font={font}
             onFontChange={setFont}
           />
-        ) : page === '碼表' ? (
+        ) : page === 'stopwatch' ? (
           null
-        ) : page === '倒數計時' ? (
+        ) : page === 'countdown' ? (
           null
-        ) : page === '寬鬆番茄鐘' ? (
+        ) : page === 'pomodoro' ? (
           null
         ) : (
           <h1 className="text-2xl font-bold">{page}</h1>
@@ -468,7 +510,7 @@ function App() {
 
         {/* 碼表持續掛載，切換頁面時僅隱藏畫面。 */}
         {!hideStopwatch && (
-          <div className={page === '碼表' ? '' : 'hidden'}>
+          <div className={page === 'stopwatch' ? '' : 'hidden'}>
             <Stopwatch
               onDisplayTimeChange={setStopwatchDisplayTime}
             />
@@ -477,7 +519,7 @@ function App() {
 
         {/* 倒數計時持續掛載，切換頁面時僅隱藏畫面。 */}
         {!hideCountdown && (
-          <div className={page === '倒數計時' ? '' : 'hidden'}>
+          <div className={page === 'countdown' ? '' : 'hidden'}>
             <Countdown
               onDisplayTimeChange={setCountdownDisplayTime}
             />
@@ -485,7 +527,7 @@ function App() {
         )}
 
         {/* 番茄鐘持續掛載，切換頁面時僅隱藏畫面。 */}
-        <div className={page === '寬鬆番茄鐘' ? '' : 'hidden'}>
+        <div className={page === 'pomodoro' ? '' : 'hidden'}>
           <PomodoroTimer
             onTimerDisplayInfoChange={setTimerDisplayInfo}
             focusRecords={focusRecords}
