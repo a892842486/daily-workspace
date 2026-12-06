@@ -29,12 +29,16 @@ function Stopwatch({ onDisplayTimeChange }: Props) {
     ? elapsedMs + now - startTime
     : elapsedMs
 
+
   const totalCentiseconds = Math.floor(currentElapsed / 10)
+  const hours = Math.floor(totalCentiseconds / 360000)
   const minutes = Math.floor(totalCentiseconds / 6000)
   const seconds = Math.floor((totalCentiseconds % 6000) / 100)
   const centiseconds = totalCentiseconds % 100
 
-  const displayTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(centiseconds).padStart(2, '0')}`
+  const displayMainTime = hours > 0
+    ? `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 
   // 回報碼表時間給 App，供導覽列顯示。
   useEffect(() => {
@@ -72,8 +76,13 @@ function Stopwatch({ onDisplayTimeChange }: Props) {
   return (
     <div className="mx-auto max-w-md">
       <div className="relative mb-8 flex h-28 items-center justify-center">
-        <div className="text-7xl font-bold tabular-nums tracking-tight text-text-primary">
-          {displayTime}
+        <div className="flex items-baseline justify-center tabular-nums tracking-tight text-text-primary">
+          <span className="text-7xl font-bold">
+            {displayMainTime}
+          </span>
+          <span className="ml-1 text-3xl font-semibold text-text-secondary">
+            .{String(centiseconds).padStart(2, '0')}
+          </span>
         </div>
       </div>
 
