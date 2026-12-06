@@ -71,11 +71,11 @@ const themes: { id: Theme; color: string; nameKey: ThemeNameKey; image?: string 
   { id: 'taro', color: '#E9E0F0', nameKey: 'taro' },
 
   // 動畫主題
-  { id: 'taiwan', color: '#F5EEE2', nameKey: 'taiwan', image: '/images/taiwan-avatar.webp' },
-  { id: 'japan', color: '#F8F0E7', nameKey: 'japan', image: '/images/japan-avatar.webp' },
-  { id: 'tainan', color: '#FFF2E3', nameKey: 'tainan', image: '/images/tainan-avatar.webp' },
-  { id: 'bubble-tea', color: '#F5EEE4', nameKey: 'bubbleTea', image: '/images/bubble-tea-avatar.webp' },
-  { id: 'capybara', color: '#F5EEE3', nameKey: 'capybara', image: '/images/capybara-avatar.webp' },
+  { id: 'taiwan', color: '#F5EEE2', nameKey: 'taiwan', image: `${import.meta.env.BASE_URL}images/taiwan-avatar.webp` },
+  { id: 'japan', color: '#F8F0E7', nameKey: 'japan', image: `${import.meta.env.BASE_URL}images/japan-avatar.webp` },
+  { id: 'tainan', color: '#FFF2E3', nameKey: 'tainan', image: `${import.meta.env.BASE_URL}images/tainan-avatar.webp` },
+  { id: 'bubble-tea', color: '#F5EEE4', nameKey: 'bubbleTea', image: `${import.meta.env.BASE_URL}images/bubble-tea-avatar.webp` },
+  { id: 'capybara', color: '#F5EEE3', nameKey: 'capybara', image: `${import.meta.env.BASE_URL}images/capybara-avatar.webp` },
 ]
 
 const fonts: { id: Font; nameKey: FontNameKey; family: string }[] = [
