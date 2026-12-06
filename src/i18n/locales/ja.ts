@@ -175,7 +175,7 @@ const ja = {
         dailyTitleLabel: '今日のタイトル',
         addFocus: '集中記録を追加',
         addEvent: '生活記録',
-        focusTime: '終了時刻',
+        focusTime: '開始時刻',
         eventTime: '記録時刻',
         focusMinutes: '集中時間（分）',
         focusNotePlaceholder: '集中内容（任意）',

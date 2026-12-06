@@ -175,7 +175,7 @@ const zhTW = {
         dailyTitleLabel: '每日標題',
         addFocus: '補登專注紀錄',
         addEvent: '生活紀錄',
-        focusTime: '結算時間',
+        focusTime: '開始時間',
         eventTime: '紀錄時間',
         focusMinutes: '專注分鐘數',
         focusNotePlaceholder: '專注內容（選填）',

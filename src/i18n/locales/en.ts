@@ -175,7 +175,7 @@ const en = {
         dailyTitleLabel: 'Daily Title',
         addFocus: 'Add Past Focus Record',
         addEvent: 'Life Event',
-        focusTime: 'Completion Time',
+        focusTime: 'Start Time',
         eventTime: 'Event Time',
         focusMinutes: 'Focus Minutes',
         focusNotePlaceholder: 'Focus notes (optional)',

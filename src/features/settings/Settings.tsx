@@ -179,8 +179,15 @@ export default function Settings({
               className="rounded border border-border bg-surface-secondary px-3 py-2 text-text-primary"
             >
               <option value="zh-TW">繁體中文</option>
+              <option value="nan-TW">台語</option>
               <option value="en">English</option>
               <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="pt-PT">Português (Portugal)</option>
             </select>
           </div>
         </div>
