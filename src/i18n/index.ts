@@ -3,13 +3,27 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 import zhTW from './locales/zh-TW'
+import nanTW from './locales/nan-TW'
 import en from './locales/en'
 import ja from './locales/ja'
+import ko from './locales/ko'
+import es from './locales/es'
+import fr from './locales/fr'
+import de from './locales/de'
+import ptBR from './locales/pt-BR'
+import ptPT from './locales/pt-PT'
 
 export const resources = {
     'zh-TW': { translation: zhTW },
+    'nan-TW': { translation: nanTW },
     en: { translation: en },
     ja: { translation: ja },
+    ko: { translation: ko },
+    es: { translation: es },
+    fr: { translation: fr },
+    de: { translation: de },
+    'pt-BR': { translation: ptBR },
+    'pt-PT': { translation: ptPT },
 } as const
 
 export type Language = keyof typeof resources

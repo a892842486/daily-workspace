@@ -1,0 +1,120 @@
+const es = {
+    common: { today: 'Hoy', cancel: 'Cancelar', confirm: 'Confirmar' },
+    navigation: {
+        workspace: 'Espacio de trabajo', calendar: 'Calendario', settings: 'Configuración',
+        stopwatch: 'Cronómetro', countdown: 'Cuenta atrás', pomodoro: 'Pomodoro relajado',
+    },
+    workspaceTabs: { tasks: 'Tareas', notes: 'Notas libres' },
+    settings: {
+        language: 'Idioma',
+        timer: {
+            title: 'Temporizador', hideStopwatch: 'Ocultar cronómetro',
+            hideCountdown: 'Ocultar cuenta atrás',
+            hiddenDescription: 'Al ocultarlo, se elimina el botón de navegación y se reinicia el temporizador.',
+        },
+        appearance: { title: 'Apariencia', fonts: 'Fuentes', fontPreview: 'Hoy, avancemos poco a poco.' },
+        themes: {
+            shaoXiancao: 'Gelatina de hierbas', blackSesame: 'Sésamo negro', blueberry: 'Arándano',
+            mungBean: 'Frijol mungo', mulberry: 'Mora', milk: 'Leche', hojicha: 'Té hojicha',
+            milkTea: 'Té con leche', matcha: 'Matcha', taro: 'Taro', taiwan: 'Taiwán',
+            japan: 'Japón', tainan: 'Tainan', bubbleTea: 'Té de burbujas', capybara: 'Carpincho',
+        },
+        fontNames: {
+            system: 'Predeterminada del sistema', notoSans: 'Noto Sans', notoSerif: 'Noto Serif',
+            openHuninn: 'jf open 粉圓', gensenRounded: 'GenSenRounded', iansui: 'Iansui',
+            jasonHandwriting1: 'Jason Handwriting 1', jasonHandwriting6: 'Jason Handwriting 6',
+            jasonHandwriting7: 'Jason Handwriting 7', chenyuLuoyan: 'ChenYu Luoyan',
+        },
+        dailyReset: {
+            title: 'Hora de reinicio diario',
+            description: 'Cada día a las {{hour}}:00 se desmarcarán automáticamente las casillas, sin eliminar los elementos.',
+        },
+        dateTime: {
+            title: 'Fecha y hora', showDateTime: 'Mostrar fecha y hora en la esquina superior derecha',
+            displayItems: { title: 'Elementos visibles', year: 'Año', monthDay: 'Mes y día', week: 'Día de la semana', time: 'Hora' },
+            dateFormat: 'Formato de fecha',
+            dateFormats: { slash: 'Formato con barras', chinese: 'Formato año/mes/día', reverse: 'Formato día/mes/año' },
+            weekFormat: 'Formato del día de la semana',
+            weekFormats: { short: 'Corto', week: 'Semana', full: 'Completo', english: 'Abreviatura en inglés', japanese: 'Día de la semana en japonés' },
+            timeFormat: 'Formato de hora',
+            timeFormats: { casual: 'Expresión cotidiana', chinese: 'a. m. / p. m.', english: 'AM / PM', format24: 'Formato de 24 horas' },
+            padHour: 'Añadir cero inicial a la hora', restoreDefaults: 'Restaurar valores predeterminados',
+            focusPreview: { duration: '50 minutos', task: 'Desarrollar Daily Workspace' },
+        },
+    },
+    pomodoro: {
+        minutes: 'minutos', seconds: 'segundos',
+        presets: { active: 'Activo', classic: 'Clásico', immersion: 'Inmersión' },
+        modes: { focus: 'Concentración', shortBreak: 'Descanso corto', longBreak: 'Descanso largo' },
+        sound: {
+            enabled: 'Sonido al finalizar el temporizador', sound: 'Sonido', volume: 'Volumen', alertMode: 'Modo de alerta',
+            ringCount: 'Sonar {{count}} veces', ring10Seconds: 'Sonar durante 10 segundos',
+            ring30Seconds: 'Sonar durante 30 segundos', preview: 'Escuchar',
+            sounds: {
+                soft: 'Dos tonos suaves', bell: 'Campana suave', beep: 'Pitido electrónico claro',
+                success: 'Sonido alegre de finalización', wood: 'Golpe de bloque de madera',
+                chime: 'Campanillas de viento', drop: 'Gota de agua', digital: 'Alarma digital',
+                morning: 'Luz de la mañana', zen: 'Campana zen',
+            },
+        },
+        controls: {
+            settings: 'Configuración del temporizador', reset: 'Reiniciar', start: 'Iniciar',
+            pause: 'Pausar', resume: 'Continuar', stopAlert: 'Detener alerta', skip: 'Omitir',
+        },
+        note: { placeholder: '¿En qué te has concentrado esta vez?', label: 'Contenido de esta sesión' },
+        summary: { title: 'Resultado de concentración de hoy', totalFocus: 'Tiempo total de concentración: {{hours}} h {{minutes}} min' },
+    },
+    dailyChecklist: {
+        title: 'Lista diaria', add: 'Añadir elemento',
+        deleteConfirm: '¿Seguro que quieres eliminar este elemento?', dragSort: 'Arrastra para ordenar', deleteItem: 'Eliminar elemento',
+    },
+    workHistory: {
+        title: 'Registro de actividad', todayTitle: 'Actividad de hoy', recordCount: '{{count}} registros',
+        dailyTitlePlaceholder: 'Resume en una frase lo que hiciste hoy', dailyTitleLabel: 'Título del día',
+        addFocus: 'Añadir sesión de concentración', addEvent: 'Registro personal', focusTime: 'Hora de inicio',
+        eventTime: 'Hora del registro', focusMinutes: 'Minutos de concentración',
+        focusNotePlaceholder: 'Contenido de la sesión (opcional)', focusNoteLabel: 'Contenido de la sesión',
+        eventPlaceholder: '¿Qué ha pasado?', eventLabel: 'Contenido del registro personal', cancel: 'Cancelar',
+        addRecord: 'Añadir registro', empty: 'Aún no hay registros de actividad', editTime: 'Editar hora del registro',
+        focusDuration: '{{minutes}} minutos', deleteFocus: 'Eliminar sesión de concentración',
+        recordContent: 'Contenido del registro', deleteRecord: 'Eliminar registro',
+        deleteTaskConfirm: '¿Seguro que quieres eliminar esta tarea?',
+        deleteEventConfirm: '¿Seguro que quieres eliminar este registro personal?',
+        futureTimeError: 'La hora del registro no puede ser posterior a la hora actual.',
+    },
+    kanban: {
+        addTask: 'Añadir tarea',
+        statuses: { todo: 'Pendiente', inProgress: 'En curso', completed: 'Completada' },
+        deleteConfirm: '¿Seguro que quieres eliminar esta tarea?', deleteTask: 'Eliminar tarea',
+    },
+    freeNotes: {
+        addNote: 'Añadir nota', deleteConfirm: '¿Seguro que quieres eliminar esta nota?', size: 'Tamaño de la nota',
+        sizes: { small: 'Pequeña', medium: 'Mediana', large: 'Grande' },
+        dragSort: 'Mantén pulsada la nota y arrástrala para ordenar', draggable: 'Se puede arrastrar para ordenar',
+        deleteNote: 'Eliminar nota', content: 'Contenido de la nota',
+    },
+    calendar: {
+        monthTitle: '{{month}} de {{year}}', previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente', today: 'Hoy',
+        weekdays: { monday: 'L', tuesday: 'M', wednesday: 'X', thursday: 'J', friday: 'V', saturday: 'S', sunday: 'D' },
+    },
+    stopwatch: { reset: 'Reiniciar', start: 'Iniciar', pause: 'Pausar', resume: 'Continuar' },
+    countdown: {
+        editTime: 'Haz clic para editar la hora', editPresets: 'Editar tiempos preestablecidos',
+        finishEditingPresets: 'Terminar de editar los tiempos', reset: 'Reiniciar', start: 'Iniciar',
+        pause: 'Pausar', resume: 'Continuar', stopAlert: 'Detener alerta', deletePreset: 'Eliminar',
+        showHours: 'Mostrar horas', timerEndSound: 'Sonido al finalizar el temporizador',
+        sound: 'Sonido', volume: 'Volumen', alertMode: 'Modo de alerta', ringCount: 'Sonar {{count}} veces',
+        ring10Seconds: 'Sonar durante 10 segundos', ring30Seconds: 'Sonar durante 30 segundos',
+        preview: 'Escuchar', addCountdown: 'Añadir cuenta atrás', add: 'Añadir', cancel: 'Cancelar',
+        units: { hours: 'h', minutes: 'min', seconds: 's' },
+        duration: { hours: '{{count}} horas', minutes: '{{count}} min', minutesOnly: '{{count}} minutos', seconds: '{{count}} s' },
+    },
+    dateTime: {
+        casualPeriods: {
+            lateNight: 'Madrugada', earlyMorning: 'Temprano por la mañana', morning: 'Por la mañana',
+            noon: 'Mediodía', afternoon: 'Por la tarde', evening: 'Por la noche',
+        },
+    },
+}
+
+export default es
