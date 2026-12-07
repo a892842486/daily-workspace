@@ -4,6 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/daily-workspace/',
+  base: process.env.TAURI_ENV_PLATFORM ? './' : '/daily-workspace/',
   plugins: [react(), tailwindcss()],
 })

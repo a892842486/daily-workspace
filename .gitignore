@@ -26,3 +26,11 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Rust
+**/target/
+
+# Local release and test artifacts
+/release/
+/test-release/
+*.wsb
