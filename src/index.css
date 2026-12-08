@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+}
+
 @font-face {
   font-family: "Noto Sans TC";
   src: url("/fonts/noto-sans-tc/NotoSansCJKtc-VF.otf") format("opentype");

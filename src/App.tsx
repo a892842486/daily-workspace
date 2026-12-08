@@ -327,226 +327,228 @@ function App() {
       style={{ fontFamily: fontFamilies[font] }}
       className="min-h-screen bg-background text-text-primary"
     >
-      {/* 頂部導覽列 */}
-      <nav className="flex items-center gap-4 border-b border-border p-4">
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap">
-          {/* GlobalTimer */}
-          <GlobalTimer
-            label="🍅"
-            displayTime={timerDisplayInfo?.displayTime ?? '--:--'}
-            isRunning={timerDisplayInfo?.isRunning ?? false}
-            onClick={() => setPage('pomodoro')}
-          />
+      <div className="pt-[var(--safe-area-top,0px)]">
+        {/* 頂部導覽列 */}
+        <nav className="flex items-center gap-4 border-b border-border px-4 py-2">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap">
+            {/* GlobalTimer */}
+            <GlobalTimer
+              label="🍅"
+              displayTime={timerDisplayInfo?.displayTime ?? '--:--'}
+              isRunning={timerDisplayInfo?.isRunning ?? false}
+              onClick={() => setPage('pomodoro')}
+            />
 
-          {/* Stopwatch */}
-          {!hideStopwatch && (
-            <button
-              onClick={() => setPage('stopwatch')}
-              title={t('navigation.stopwatch')}
-              className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-            >
-              <StopwatchIcon size={18} />
-              {stopwatchDisplayTime && (
-                <span className="text-sm font-medium tabular-nums">
-                  {stopwatchDisplayTime}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Countdown */}
-          {!hideCountdown && (
-            <button
-              onClick={() => setPage('countdown')}
-              title={t('navigation.countdown')}
-              className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-            >
-              <Timer size={18} />
-              {countdownDisplayTime && (
-                <span className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
-                  ? 'text-success'
-                  : ''
-                  }`}>
-                  {countdownDisplayTime}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Workspace */}
-          <button
-            onClick={() => setPage('workspace')}
-            title={t('navigation.workspace')}
-            className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
-          >
-            <LayoutDashboard size={18} />
-          </button>
-
-          {/* Calendar */}
-          <button
-            onClick={() => setPage('calendar')}
-            title={t('navigation.calendar')}
-            className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-          >
-            <CalendarDays size={18} />
-          </button>
-
-          {/* Settings */}
-          <button
-            onClick={() => setPage('settings')}
-            title={t('navigation.settings')}
-            className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-
-          >
-            <SettingsIcon size={18} />
-          </button>
-        </div>
-
-        {/* 根據全域設定顯示右上角日期時間。 */}
-        {dateTimeSettings.visible && (
-          <span className="ml-auto shrink-0 text-sm text-text-secondary tabular-nums">
-            {formatDateTime(now.getTime(), dateTimeSettings)}
-          </span>
-        )}
-      </nav>
-
-      {/* 主要內容 */}
-      <main className="p-6">
-        {/* 三元運算子：條件 ? 成立時顯示 : 不成立時顯示 */}
-        {page === 'workspace' ? (
-          <div>
-            {/* 每日打卡 */}
-            <DailyChecklist />
-
-            {/* 工作區頁籤：依 workspaceTab 決定選取樣式。 */}
-            <div className="mb-6 flex gap-4 border-b border-border">
+            {/* Stopwatch */}
+            {!hideStopwatch && (
               <button
-                onClick={() => setWorkspaceTab('tasks')}
-                className={`cursor-pointer pb-2 ${workspaceTab === 'tasks'
-                  ? 'border-b-2 border-accent font-bold text-text-primary'
-                  : 'text-text-secondary'
-                  }`}
+                onClick={() => setPage('stopwatch')}
+                title={t('navigation.stopwatch')}
+                className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
               >
-                {t('workspaceTabs.tasks')}
+                <StopwatchIcon size={20} />
+                {stopwatchDisplayTime && (
+                  <span className="text-sm font-medium tabular-nums">
+                    {stopwatchDisplayTime}
+                  </span>
+                )}
               </button>
-
-              <button
-                onClick={() => setWorkspaceTab('notes')}
-                className={`cursor-pointer pb-2 ${workspaceTab === 'notes'
-                  ? 'border-b-2 border-accent font-bold text-text-primary'
-                  : 'text-text-secondary'
-                  }`}
-              >
-                {t('workspaceTabs.notes')}
-              </button>
-            </div>
-            {/* 根據 workspaceTab 切換工作代辦／自由便籤。 */}
-            {workspaceTab === 'notes' ? (
-              <FreeNotes />
-            ) : (
-              <KanbanBoard
-                tasks={tasks}
-                workspaceDate={workspaceDate}
-                addTask={addTask}
-                updateTask={updateTask}
-                updateTaskStatus={updateTaskStatus}
-                moveTask={moveTask}
-                deleteTask={deleteTask}
-              />
             )}
+
+            {/* Countdown */}
+            {!hideCountdown && (
+              <button
+                onClick={() => setPage('countdown')}
+                title={t('navigation.countdown')}
+                className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
+              >
+                <Timer size={20} />
+                {countdownDisplayTime && (
+                  <span className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
+                    ? 'text-success'
+                    : ''
+                    }`}>
+                    {countdownDisplayTime}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {/* Workspace */}
+            <button
+              onClick={() => setPage('workspace')}
+              title={t('navigation.workspace')}
+              className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
+            >
+              <LayoutDashboard size={20} />
+            </button>
+
+            {/* Calendar */}
+            <button
+              onClick={() => setPage('calendar')}
+              title={t('navigation.calendar')}
+              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+            >
+              <CalendarDays size={20} />
+            </button>
+
+            {/* Settings */}
+            <button
+              onClick={() => setPage('settings')}
+              title={t('navigation.settings')}
+              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+
+            >
+              <SettingsIcon size={20} />
+            </button>
           </div>
-        ) : page === 'calendar' ? (
-          <Calendar
-            focusRecords={focusRecords}
-            tasks={tasks}
-            eventRecords={eventRecords}
-            addEventRecord={addEventRecord}
-            updateEventRecord={updateEventRecord}
-            deleteEventRecord={deleteEventRecord}
-            updateTask={updateTask}
-            deleteTask={deleteTask}
-            dailyTitles={dailyTitles}
-            dateTimeSettings={dateTimeSettings}
-            addFocusRecord={addFocusRecord}
-            updateFocusNote={updateFocusNote}
-            deleteFocusRecord={deleteFocusRecord}
-            updateDailyTitle={updateDailyTitle}
-          />
-        ) : page === 'settings' ? (
-          <Settings
-            dateTimeSettings={dateTimeSettings}
-            onDateTimeSettingsChange={setDateTimeSettings}
-            hideStopwatch={hideStopwatch}
-            hideCountdown={hideCountdown}
-            // 隱藏計時器時，清除導航列時間。
-            onHideStopwatchChange={hidden => {
-              setHideStopwatch(hidden)
 
-              if (hidden) {
-                setStopwatchDisplayTime(null)
-              }
-            }}
-            onHideCountdownChange={hidden => {
-              setHideCountdown(hidden)
+          {/* 根據全域設定顯示右上角日期時間。 */}
+          {dateTimeSettings.visible && (
+            <span className="ml-auto shrink-0 text-sm text-text-secondary tabular-nums">
+              {formatDateTime(now.getTime(), dateTimeSettings)}
+            </span>
+          )}
+        </nav>
 
-              if (hidden) {
-                setCountdownDisplayTime(null)
-              }
-            }}
-            theme={theme}
-            onThemeChange={setTheme}
-            font={font}
-            onFontChange={setFont}
-          />
-        ) : page === 'stopwatch' ? (
-          null
-        ) : page === 'countdown' ? (
-          null
-        ) : page === 'pomodoro' ? (
-          null
-        ) : (
-          <h1 className="text-2xl font-bold">{page}</h1>
-        )}
+        {/* 主要內容 */}
+        <main className="p-6">
+          {/* 三元運算子：條件 ? 成立時顯示 : 不成立時顯示 */}
+          {page === 'workspace' ? (
+            <div>
+              {/* 每日打卡 */}
+              <DailyChecklist />
 
-        {/* 碼表持續掛載，切換頁面時僅隱藏畫面。 */}
-        {!hideStopwatch && (
-          <div className={page === 'stopwatch' ? '' : 'hidden'}>
-            <Stopwatch
-              onDisplayTimeChange={setStopwatchDisplayTime}
+              {/* 工作區頁籤：依 workspaceTab 決定選取樣式。 */}
+              <div className="mb-6 flex gap-4 border-b border-border">
+                <button
+                  onClick={() => setWorkspaceTab('tasks')}
+                  className={`cursor-pointer pb-2 ${workspaceTab === 'tasks'
+                    ? 'border-b-2 border-accent font-bold text-text-primary'
+                    : 'text-text-secondary'
+                    }`}
+                >
+                  {t('workspaceTabs.tasks')}
+                </button>
+
+                <button
+                  onClick={() => setWorkspaceTab('notes')}
+                  className={`cursor-pointer pb-2 ${workspaceTab === 'notes'
+                    ? 'border-b-2 border-accent font-bold text-text-primary'
+                    : 'text-text-secondary'
+                    }`}
+                >
+                  {t('workspaceTabs.notes')}
+                </button>
+              </div>
+              {/* 根據 workspaceTab 切換工作代辦／自由便籤。 */}
+              {workspaceTab === 'notes' ? (
+                <FreeNotes />
+              ) : (
+                <KanbanBoard
+                  tasks={tasks}
+                  workspaceDate={workspaceDate}
+                  addTask={addTask}
+                  updateTask={updateTask}
+                  updateTaskStatus={updateTaskStatus}
+                  moveTask={moveTask}
+                  deleteTask={deleteTask}
+                />
+              )}
+            </div>
+          ) : page === 'calendar' ? (
+            <Calendar
+              focusRecords={focusRecords}
+              tasks={tasks}
+              eventRecords={eventRecords}
+              addEventRecord={addEventRecord}
+              updateEventRecord={updateEventRecord}
+              deleteEventRecord={deleteEventRecord}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              dailyTitles={dailyTitles}
+              dateTimeSettings={dateTimeSettings}
+              addFocusRecord={addFocusRecord}
+              updateFocusNote={updateFocusNote}
+              deleteFocusRecord={deleteFocusRecord}
+              updateDailyTitle={updateDailyTitle}
+            />
+          ) : page === 'settings' ? (
+            <Settings
+              dateTimeSettings={dateTimeSettings}
+              onDateTimeSettingsChange={setDateTimeSettings}
+              hideStopwatch={hideStopwatch}
+              hideCountdown={hideCountdown}
+              // 隱藏計時器時，清除導航列時間。
+              onHideStopwatchChange={hidden => {
+                setHideStopwatch(hidden)
+
+                if (hidden) {
+                  setStopwatchDisplayTime(null)
+                }
+              }}
+              onHideCountdownChange={hidden => {
+                setHideCountdown(hidden)
+
+                if (hidden) {
+                  setCountdownDisplayTime(null)
+                }
+              }}
+              theme={theme}
+              onThemeChange={setTheme}
+              font={font}
+              onFontChange={setFont}
+            />
+          ) : page === 'stopwatch' ? (
+            null
+          ) : page === 'countdown' ? (
+            null
+          ) : page === 'pomodoro' ? (
+            null
+          ) : (
+            <h1 className="text-2xl font-bold">{page}</h1>
+          )}
+
+          {/* 碼表持續掛載，切換頁面時僅隱藏畫面。 */}
+          {!hideStopwatch && (
+            <div className={page === 'stopwatch' ? '' : 'hidden'}>
+              <Stopwatch
+                onDisplayTimeChange={setStopwatchDisplayTime}
+              />
+            </div>
+          )}
+
+          {/* 倒數計時持續掛載，切換頁面時僅隱藏畫面。 */}
+          {!hideCountdown && (
+            <div className={page === 'countdown' ? '' : 'hidden'}>
+              <Countdown
+                onDisplayTimeChange={setCountdownDisplayTime}
+              />
+            </div>
+          )}
+
+          {/* 番茄鐘持續掛載，切換頁面時僅隱藏畫面。 */}
+          <div className={page === 'pomodoro' ? '' : 'hidden'}>
+            <PomodoroTimer
+              onTimerDisplayInfoChange={setTimerDisplayInfo}
+              focusRecords={focusRecords}
+              tasks={tasks}
+              eventRecords={eventRecords}
+              addEventRecord={addEventRecord}
+              updateEventRecord={updateEventRecord}
+              deleteEventRecord={deleteEventRecord}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              dailyTitles={dailyTitles}
+              dateTimeSettings={dateTimeSettings}
+              addFocusRecord={addFocusRecord}
+              updateFocusNote={updateFocusNote}
+              deleteFocusRecord={deleteFocusRecord}
+              updateDailyTitle={updateDailyTitle}
             />
           </div>
-        )}
-
-        {/* 倒數計時持續掛載，切換頁面時僅隱藏畫面。 */}
-        {!hideCountdown && (
-          <div className={page === 'countdown' ? '' : 'hidden'}>
-            <Countdown
-              onDisplayTimeChange={setCountdownDisplayTime}
-            />
-          </div>
-        )}
-
-        {/* 番茄鐘持續掛載，切換頁面時僅隱藏畫面。 */}
-        <div className={page === 'pomodoro' ? '' : 'hidden'}>
-          <PomodoroTimer
-            onTimerDisplayInfoChange={setTimerDisplayInfo}
-            focusRecords={focusRecords}
-            tasks={tasks}
-            eventRecords={eventRecords}
-            addEventRecord={addEventRecord}
-            updateEventRecord={updateEventRecord}
-            deleteEventRecord={deleteEventRecord}
-            updateTask={updateTask}
-            deleteTask={deleteTask}
-            dailyTitles={dailyTitles}
-            dateTimeSettings={dateTimeSettings}
-            addFocusRecord={addFocusRecord}
-            updateFocusNote={updateFocusNote}
-            deleteFocusRecord={deleteFocusRecord}
-            updateDailyTitle={updateDailyTitle}
-          />
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

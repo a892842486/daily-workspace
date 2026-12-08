@@ -275,7 +275,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
     return (
         <div className="mx-auto max-w-md">
             {/* 時間 */}
-            <div className="relative mb-8 flex h-28 items-center justify-center">
+            <div className="relative mb-8 flex h-28 items-center justify-center w-fit mx-auto">
                 <div className="relative text-7xl font-bold leading-none tabular-nums tracking-tight">
 
                     {overtimeStartTime !== null && (
