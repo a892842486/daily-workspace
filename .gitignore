@@ -34,3 +34,7 @@ dist-ssr
 /release/
 /test-release/
 *.wsb
+
+# iOS build artifacts
+/build/
+/src-tauri/gen/apple/
