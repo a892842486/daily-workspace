@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 import { useFocusRecords } from './features/pomodoro-timer/useFocusRecords'
+import { useDailyChecklist } from './features/daily-checklist/useDailyChecklist'
 import { useDailyTitles } from './features/calendar/useDailyTitles'
 import { useTasks } from './features/kanban/useTasks'
 import { useEventRecords } from './features/event-records/useEventRecords'
@@ -178,6 +179,23 @@ function App() {
     updateFocusNote,
     deleteFocusRecord,
   } = useFocusRecords()
+
+  // 共用每日打卡。
+  const {
+    items: dailyChecklistItems,
+    date: dailyChecklistDate,
+    history: dailyChecklistHistory,
+    addItem: addChecklistItem,
+    updateItem: updateChecklistItem,
+    toggleItem: toggleChecklistItem,
+    deleteItem: deleteChecklistItem,
+    moveItem: moveChecklistItem,
+    addItemForDate,
+    updateItemForDate,
+    toggleItemForDate,
+    deleteItemForDate,
+    moveItemForDate,
+  } = useDailyChecklist()
 
   // 共用每日標題。
   const {
@@ -417,7 +435,14 @@ function App() {
           {page === 'workspace' ? (
             <div>
               {/* 每日打卡 */}
-              <DailyChecklist />
+              <DailyChecklist
+                items={dailyChecklistItems}
+                addItem={addChecklistItem}
+                updateItem={updateChecklistItem}
+                toggleItem={toggleChecklistItem}
+                deleteItem={deleteChecklistItem}
+                moveItem={moveChecklistItem}
+              />
 
               {/* 工作區頁籤：依 workspaceTab 決定選取樣式。 */}
               <div className="mb-6 flex gap-4 border-b border-border">
@@ -459,6 +484,14 @@ function App() {
           ) : page === 'calendar' ? (
             <Calendar
               focusRecords={focusRecords}
+              dailyChecklistItems={dailyChecklistItems}
+              dailyChecklistDate={dailyChecklistDate}
+              dailyChecklistHistory={dailyChecklistHistory}
+              addChecklistItemForDate={addItemForDate}
+              updateChecklistItemForDate={updateItemForDate}
+              toggleChecklistItemForDate={toggleItemForDate}
+              deleteChecklistItemForDate={deleteItemForDate}
+              moveChecklistItemForDate={moveItemForDate}
               tasks={tasks}
               eventRecords={eventRecords}
               addEventRecord={addEventRecord}

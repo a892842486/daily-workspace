@@ -171,7 +171,7 @@ const zhTW = {
         title: '活動紀錄',
         todayTitle: '今日活動紀錄',
         recordCount: '{{count}} 筆',
-        dailyTitlePlaceholder: '一句話說這天做了什麼吧',
+        dailyTitlePlaceholder: '一句話說今天做了什麼吧',
         dailyTitleLabel: '每日標題',
         addFocus: '補登專注紀錄',
         addEvent: '生活紀錄',

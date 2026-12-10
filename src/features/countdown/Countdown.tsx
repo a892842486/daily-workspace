@@ -32,6 +32,10 @@ function Countdown({ onDisplayTimeChange }: Props) {
     const [overtimeStartTime, setOvertimeStartTime] = useState<number | null>(null)
     const [isEditing, setIsEditing] = useState(false)
 
+    // 拖曳排序狀態。
+    const [draggedPresetIndex, setDraggedPresetIndex] = useState<number | null>(null)
+    const [dragOverPresetIndex, setDragOverPresetIndex] = useState<number | null>(null)
+
     // 提示音設定。
     const [soundEnabled, setSoundEnabled] = useState(() => {
         return localStorage.getItem('countdownSoundEnabled') !== 'false'
@@ -222,6 +226,29 @@ function Countdown({ onDisplayTimeChange }: Props) {
         setRemainingSeconds(duration)
     }
 
+    // 拖曳排序：將來源項目移動到目標項目的位置。
+    const movePreset = (fromIndex: number, targetIndex: number) => {
+        if (fromIndex === targetIndex) return
+
+        setPresets(prev => {
+            const newPresets = [...prev]
+
+            if (
+                fromIndex < 0 ||
+                targetIndex < 0 ||
+                fromIndex >= newPresets.length ||
+                targetIndex >= newPresets.length
+            ) {
+                return prev
+            }
+
+            const [movedPreset] = newPresets.splice(fromIndex, 1)
+            newPresets.splice(targetIndex, 0, movedPreset)
+
+            return newPresets
+        })
+    }
+
     const handleAddPreset = () => {
         const duration =
             Number(hours) * 3600 +
@@ -384,9 +411,41 @@ function Countdown({ onDisplayTimeChange }: Props) {
                 {presets.map((duration, index) => (
                     <div
                         key={`${duration}-${index}`}
-                        className={`flex items-center gap-1 rounded-lg border px-3 py-2 transition-colors ${selectedSeconds === duration
-                            ? 'border-accent bg-primary text-background'
-                            : 'border-border text-text-secondary hover:bg-surface-secondary'
+                        draggable={isEditing}
+                        onDragStart={e => {
+                            setDraggedPresetIndex(index)
+                            e.dataTransfer.setData('text/plain', String(index))
+                            e.dataTransfer.effectAllowed = 'move'
+                        }}
+                        onDragEnd={() => {
+                            setDraggedPresetIndex(null)
+                            setDragOverPresetIndex(null)
+                        }}
+                        onDragOver={e => {
+                            e.preventDefault()
+
+                            if (draggedPresetIndex !== null && draggedPresetIndex !== index) {
+                                setDragOverPresetIndex(index)
+                            }
+                        }}
+                        onDragLeave={() => {
+                            setDragOverPresetIndex(null)
+                        }}
+                        onDrop={e => {
+                            e.preventDefault()
+
+                            const fromIndex = Number(e.dataTransfer.getData('text/plain'))
+
+                            movePreset(fromIndex, index)
+                            setDraggedPresetIndex(null)
+                            setDragOverPresetIndex(null)
+                        }}
+                        className={`flex items-center gap-1 rounded-lg border px-3 py-2 transition-colors ${draggedPresetIndex === index ? 'opacity-50' : ''
+                            } ${dragOverPresetIndex === index
+                                ? 'border-accent bg-surface-secondary'
+                                : selectedSeconds === duration
+                                    ? 'border-accent bg-primary text-background'
+                                    : 'border-border text-text-secondary hover:bg-surface-secondary'
                             }`}
                     >
                         <button
@@ -398,6 +457,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                         </button>
 
                         {isEditing && (
+
                             <button
                                 onClick={() => handleDeletePreset(duration)}
                                 title={t('countdown.deletePreset')}
@@ -422,6 +482,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                 type="checkbox"
                                 checked={showHours}
                                 onChange={(e) => setShowHours(e.target.checked)}
+                                className="accent-primary"
                             />
                             {t('countdown.showHours')}
                         </label>
@@ -440,6 +501,7 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                         stopAlert()
                                     }
                                 }}
+                                className="accent-primary"
                             />
                             {t('countdown.timerEndSound')}
                         </label>
@@ -480,10 +542,10 @@ function Countdown({ onDisplayTimeChange }: Props) {
                                     max="100"
                                     value={soundVolume}
                                     onChange={e => setSoundVolume(Number(e.target.value))}
-                                    className="min-w-0 flex-1 cursor-pointer"
+                                    className="min-w-0 flex-1 cursor-pointer accent-primary"
                                 />
 
-                                <span className="w-10 text-right tabular-nums">
+                                <span className="w-10 text-right tabular-nums accent-primary">
                                     {soundVolume}%
                                 </span>
                             </div>

@@ -1,16 +1,26 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import AddButton from '../../components/AddButton'
-import { getWorkspaceDate } from '../../utils/getWorkspaceDate'
+import type { ChecklistItem } from './useDailyChecklist'
 
-type ChecklistItem = {
-    id: string
-    title: string
-    checked: boolean
+type Props = {
+    items: ChecklistItem[]
+    addItem: () => void
+    updateItem: (id: string, title: string) => void
+    toggleItem: (id: string) => void
+    deleteItem: (id: string) => void
+    moveItem: (draggedId: string, targetId: string) => void
 }
 
-export default function DailyChecklist() {
+export default function DailyChecklist({
+    items,
+    addItem,
+    updateItem,
+    toggleItem,
+    deleteItem,
+    moveItem,
+}: Props) {
     const { t } = useTranslation()
     const [isChecklistOpen, setIsChecklistOpen] = useState(false)
 
@@ -20,112 +30,10 @@ export default function DailyChecklist() {
     // 記錄拖曳經過的目標項目，用於顯示藍色提示。
     const [dragOverItemId, setDragOverItemId] = useState<string | null>(null)
 
-    const [checklistData, setChecklistData] = useState(() => {
-        const savedItems = localStorage.getItem('dailyChecklistItems')
-        const savedDate = localStorage.getItem('dailyChecklistDate')
-        const today = getWorkspaceDate()
-
-        const items = savedItems
-            ? JSON.parse(savedItems) as ChecklistItem[]
-            : []
-
-        return {
-            items: savedDate === today
-                ? items
-                : items.map(item => ({ ...item, checked: false })),
-            date: today,
-        }
-    })
-
-    const { items, date: checklistDate } = checklistData
-
-    const setItems = (
-        update: (prev: ChecklistItem[]) => ChecklistItem[]
-    ) => {
-        setChecklistData(prev => ({
-            ...prev,
-            items: update(prev.items),
-        }))
-    }
-
-    // 每次進入新的打卡日，清空勾選狀態。
-    useEffect(() => {
-        const checkReset = () => {
-            const today = getWorkspaceDate()
-
-            setChecklistData(prev => {
-                if (prev.date === today) return prev
-
-                return {
-                    date: today,
-                    items: prev.items.map(item => ({
-                        ...item,
-                        checked: false,
-                    })),
-                }
-            })
-        }
-
-        const timer = window.setInterval(checkReset, 1000)
-
-        return () => window.clearInterval(timer)
-    }, [])
-
-    // 儲存打卡項目與日期。
-    useEffect(() => {
-        localStorage.setItem('dailyChecklistItems', JSON.stringify(items))
-        localStorage.setItem('dailyChecklistDate', checklistDate)
-    }, [items, checklistDate])
-
-    const addItem = () => {
-        const newItem: ChecklistItem = {
-            id: crypto.randomUUID(),
-            title: '',
-            checked: false,
-        }
-
-        setItems(prev => [...prev, newItem])
-    }
-
-    const updateItem = (id: string, title: string) => {
-        setItems(prev =>
-            prev.map(item =>
-                item.id === id ? { ...item, title } : item
-            )
-        )
-    }
-
-    const toggleItem = (id: string) => {
-        setItems(prev =>
-            prev.map(item =>
-                item.id === id ? { ...item, checked: !item.checked } : item
-            )
-        )
-    }
-
-    const deleteItem = (id: string) => {
+    const handleDeleteItem = (id: string) => {
         if (!window.confirm(t('dailyChecklist.deleteConfirm'))) return
 
-        setItems(prev => prev.filter(item => item.id !== id))
-    }
-
-    // 拖曳排序：將來源項目移動到目標項目的位置。
-    const moveItem = (draggedId: string, targetId: string) => {
-        if (draggedId === targetId) return
-
-        setItems(prev => {
-            const newItems = [...prev]
-
-            const fromIndex = newItems.findIndex(item => item.id === draggedId)
-            const targetIndex = newItems.findIndex(item => item.id === targetId)
-
-            if (fromIndex === -1 || targetIndex === -1) return prev
-
-            const [movedItem] = newItems.splice(fromIndex, 1)
-            newItems.splice(targetIndex, 0, movedItem)
-
-            return newItems
-        })
+        deleteItem(id)
     }
 
     const completedCount = items.filter(item => item.checked).length
@@ -184,12 +92,11 @@ export default function DailyChecklist() {
                                 className={`flex items-center gap-3 rounded ${draggedItemId === item.id ? 'opacity-50' : ''
                                     }`}
                             >
-
                                 <input
                                     type="checkbox"
                                     checked={item.checked}
                                     onChange={() => toggleItem(item.id)}
-                                    className="h-4 w-4 cursor-pointer"
+                                    className="h-4 w-4 cursor-pointer accent-primary"
                                 />
 
                                 <div
@@ -216,14 +123,13 @@ export default function DailyChecklist() {
 
                                     <button
                                         type="button"
-                                        onClick={() => deleteItem(item.id)}
+                                        onClick={() => handleDeleteItem(item.id)}
                                         className="cursor-pointer text-text-secondary hover:text-danger"
                                         aria-label={t('dailyChecklist.deleteItem')}
                                     >
                                         ✕
                                     </button>
                                 </div>
-
                             </div>
                         ))}
                     </div>
