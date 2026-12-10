@@ -33,6 +33,13 @@ const nanTW = {
             fontPreview: 'Kin-á-li̍t, bān-bān tsò-hó.',
         },
 
+        idleFace: {
+            title: '待機顏文字',
+            delete: '刪除 {{face}}',
+            placeholder: '輸入自訂顏文字（最多 {{max}} 字）',
+            add: '新增',
+        },
+
         themes: {
             shaoXiancao: 'sio-sian-tsháu',
             blackSesame: 'oo-sê',
@@ -283,6 +290,40 @@ const nanTW = {
             evening: '暗時',
         },
     },
+
+    dataManagement: {
+        title: '資料管理',
+        export: '匯出備份',
+        import: '匯入備份',
+        description: '將所有工作紀錄與設定匯出為 JSON 檔案。',
+        selectFile: '選擇備份檔案',
+        invalidFile: '無法讀取備份檔案，請確認檔案格式。',
+        importTitle: '匯入備份',
+        importDescription: '請選擇匯入方式。',
+        merge: '合併資料',
+        mergeDescription: '保留本機資料，合併備份中的紀錄；相同 ID 以備份資料為準。',
+        replace: '完整還原',
+        replaceDescription: '清除本機現有資料，再使用備份內容還原。',
+        replaceWarning: '注意：此操作會清除本機目前的資料，無法復原。',
+        importedKeys: '可匯入資料項目',
+        skippedKeys: '略過的無效資料',
+        unknownKeys: '不支援的資料項目',
+        confirmImport: '確認匯入',
+        importSuccess: '資料匯入成功',
+        importSuccessDescription: '備份資料已成功匯入，工作區即將更新。',
+        cancel: '取消',
+        importFailed: '匯入失敗，原有資料已盡可能還原。',
+        validationFailed: '備份檔案驗證失敗。',
+        clear: '清除全部資料',
+        clearTitle: '確定要清除所有資料嗎？',
+        clearDescription: '這將永久清除所有工作紀錄、計時器資料與個人設定，且無法復原。',
+        clearInputLabel: '請輸入 DELETE 以確認',
+        clearConfirm: '確認清除',
+        clearSuccessTitle: '資料已清除',
+        clearSuccessDescription: '所有使用者資料與設定已清除，工作區即將恢復初始狀態。',
+        clearFailed: '清除資料失敗，請稍後再試。',
+    },
+
 }
 
 export default nanTW

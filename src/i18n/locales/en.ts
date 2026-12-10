@@ -22,8 +22,8 @@ const en = {
 
         timer: {
             title: 'Timers',
-            hideStopwatch: 'Hide Stopwatch',
-            hideCountdown: 'Hide Countdown',
+            hideStopwatch: 'Show Stopwatch',
+            hideCountdown: 'Show Countdown',
             hiddenDescription: 'Hidden timers are removed from the navigation bar and reset.',
         },
 
@@ -31,6 +31,13 @@ const en = {
             title: 'Appearance',
             fonts: 'Fonts',
             fontPreview: 'Take it slow, one step at a time.',
+        },
+
+        idleFace: {
+            title: 'Idle Faces',
+            delete: 'Delete {{face}}',
+            placeholder: 'Enter a custom face (max. {{max}} characters)',
+            add: 'Add',
         },
 
         themes: {
@@ -282,6 +289,38 @@ const en = {
             afternoon: 'Afternoon',
             evening: 'Evening',
         },
+    },
+    dataManagement: {
+        title: 'Data Management',
+        export: 'Export Backup',
+        import: 'Import Backup',
+        description: 'Export all records and settings as a JSON file.',
+        selectFile: 'Choose Backup File',
+        invalidFile: 'Unable to read the backup file. Please check its format.',
+        importTitle: 'Import Backup',
+        importDescription: 'Choose how you want to import the backup.',
+        merge: 'Merge Data',
+        mergeDescription: 'Keep local data and merge backup records. Imported data takes priority for matching IDs.',
+        replace: 'Restore Backup',
+        replaceDescription: 'Clear existing local data and restore from the backup.',
+        replaceWarning: 'Warning: This will erase existing local data and cannot be undone.',
+        importedKeys: 'Available data items',
+        skippedKeys: 'Invalid items skipped',
+        unknownKeys: 'Unsupported data items',
+        confirmImport: 'Confirm Import',
+        importSuccess: 'Import Successful',
+        importSuccessDescription: 'Backup data has been imported. The workspace will now reload.',
+        cancel: 'Cancel',
+        importFailed: 'Import failed. Existing data has been restored where possible.',
+        validationFailed: 'Backup validation failed.',
+        clear: 'Clear All Data',
+        clearTitle: 'Are you sure you want to clear all data?',
+        clearDescription: 'This will permanently erase all records, timer data, and personal settings. This action cannot be undone.',
+        clearInputLabel: 'Type DELETE to confirm',
+        clearConfirm: 'Confirm Deletion',
+        clearSuccessTitle: 'Data Cleared',
+        clearSuccessDescription: 'All user data and settings have been cleared. The workspace will now return to its initial state.',
+        clearFailed: 'Failed to clear data. Please try again.',
     },
 }
 

@@ -13,6 +13,8 @@ import Calendar from './features/calendar/Calendar'
 import Settings, {
   HIDE_STOPWATCH_KEY,
   HIDE_COUNTDOWN_KEY,
+  IDLE_FACE_KEY,
+  DEFAULT_IDLE_FACES,
 } from './features/settings/Settings'
 import GlobalTimer from './components/GlobalTimer'
 import {
@@ -164,6 +166,11 @@ function App() {
     return localStorage.getItem(HIDE_COUNTDOWN_KEY) === 'true'
   })
 
+  // 待機顏文字設定。
+  const [idleFace, setIdleFace] = useState(() => {
+    return localStorage.getItem(IDLE_FACE_KEY) ?? DEFAULT_IDLE_FACES[0]
+  })
+
   // 根據目前時間與換日設定，取得當前工作區日期。
   const workspaceDate = getWorkspaceDate(now.getTime())
 
@@ -279,6 +286,11 @@ function App() {
     localStorage.setItem(FONT_KEY, font)
   }, [font])
 
+  // 自動儲存待機顏文字。
+  useEffect(() => {
+    localStorage.setItem(IDLE_FACE_KEY, idleFace)
+  }, [idleFace])
+
   // useEffect：處理 React 渲染後需要執行的副作用。
   // [page]：當 page 改變時，將最新頁面儲存到 localStorage。
   useEffect(() => {
@@ -336,8 +348,8 @@ function App() {
 
     document.title = timerParts.length > 0
       ? timerParts.join(' | ')
-      : '٩(^ᴗ^)۶'
-  }, [timerDisplayInfo, stopwatchDisplayTime, countdownDisplayTime])
+      : idleFace
+  }, [timerDisplayInfo, stopwatchDisplayTime, countdownDisplayTime, idleFace])
 
   return (
     <div
@@ -352,10 +364,28 @@ function App() {
             {/* GlobalTimer */}
             <GlobalTimer
               label="🍅"
-              displayTime={timerDisplayInfo?.displayTime ?? '--:--'}
+              displayTime={timerDisplayInfo?.displayTime ?? idleFace}
               isRunning={timerDisplayInfo?.isRunning ?? false}
               onClick={() => setPage('pomodoro')}
             />
+
+            {/* Workspace */}
+            <button
+              onClick={() => setPage('workspace')}
+              title={t('navigation.workspace')}
+              className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
+            >
+              <LayoutDashboard size={20} />
+            </button>
+
+            {/* Calendar */}
+            <button
+              onClick={() => setPage('calendar')}
+              title={t('navigation.calendar')}
+              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+            >
+              <CalendarDays size={20} />
+            </button>
 
             {/* Stopwatch */}
             {!hideStopwatch && (
@@ -391,24 +421,6 @@ function App() {
                 )}
               </button>
             )}
-
-            {/* Workspace */}
-            <button
-              onClick={() => setPage('workspace')}
-              title={t('navigation.workspace')}
-              className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
-            >
-              <LayoutDashboard size={20} />
-            </button>
-
-            {/* Calendar */}
-            <button
-              onClick={() => setPage('calendar')}
-              title={t('navigation.calendar')}
-              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-            >
-              <CalendarDays size={20} />
-            </button>
 
             {/* Settings */}
             <button
@@ -531,6 +543,8 @@ function App() {
               onThemeChange={setTheme}
               font={font}
               onFontChange={setFont}
+              idleFace={idleFace}
+              onIdleFaceChange={setIdleFace}
             />
           ) : page === 'stopwatch' ? (
             null

@@ -1,14 +1,31 @@
 
 import { useState } from 'react'
+import { Clock, Timer, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import i18n, { LANGUAGE_STORAGE_KEY, type Language } from '../../i18n'
 import type zhTW from '../../i18n/locales/zh-TW'
 import DateTimeSettings from './DateTimeSettings'
 import type { DateTimePreferences } from './dateTimePreferences'
+import DataManagement from '../data-management/DataManagement'
 
 export const RESET_HOUR_KEY = 'dailyChecklistResetHour'
 export const HIDE_STOPWATCH_KEY = 'hideStopwatch'
 export const HIDE_COUNTDOWN_KEY = 'hideCountdown'
+export const IDLE_FACE_KEY = 'idleFace'
+export const IDLE_FACE_CUSTOM_KEY = 'idleFaceCustom'
+
+export const DEFAULT_IDLE_FACES = [
+  '₍ᐢ.ˬ.ᐢ₎♡',
+  'ヽ(✿ﾟ▽ﾟ)ノ',
+  '(´・ω・｀)',
+  'ᕦ(ò_óˇ)ᕤ',
+  '＼(＾▽＾)／',
+  '(๑•̀ㅂ•́)و✧',
+  '✧٩(ˊωˋ*)و✧',
+  'ヾ(´∀｀)ﾉ',
+  '_(:3」∠)_',
+  '( ˘ω˘ )zzz',
+] as const
 
 type ThemeNameKey = keyof typeof zhTW.settings.themes
 type FontNameKey = keyof typeof zhTW.settings.fontNames
@@ -53,6 +70,8 @@ type Props = {
   onThemeChange: (theme: Theme) => void
   font: Font
   onFontChange: (font: Font) => void
+  idleFace: string
+  onIdleFaceChange: (face: string) => void
 }
 
 const themes: { id: Theme; color: string; nameKey: ThemeNameKey; image?: string }[] = [
@@ -142,6 +161,8 @@ export default function Settings({
   onThemeChange,
   font,
   onFontChange,
+  idleFace,
+  onIdleFaceChange,
 }: Props) {
   const { t } = useTranslation()
 
@@ -149,9 +170,38 @@ export default function Settings({
     return Number(localStorage.getItem(RESET_HOUR_KEY) ?? 4)
   })
 
+  const [customFaces, setCustomFaces] = useState<string[]>(() => {
+    return JSON.parse(localStorage.getItem(IDLE_FACE_CUSTOM_KEY) ?? '[]')
+  })
+
+  const [newCustomFace, setNewCustomFace] = useState('')
+
   const updateResetHour = (hour: number) => {
     localStorage.setItem(RESET_HOUR_KEY, String(hour))
     setResetHour(hour)
+  }
+
+  const addCustomFace = () => {
+    const face = newCustomFace.trim()
+
+    if (!face || face.length > 16 || customFaces.includes(face)) return
+
+    const nextFaces = [...customFaces, face]
+
+    localStorage.setItem(IDLE_FACE_CUSTOM_KEY, JSON.stringify(nextFaces))
+    setCustomFaces(nextFaces)
+    setNewCustomFace('')
+  }
+
+  const removeCustomFace = (face: string) => {
+    const nextFaces = customFaces.filter(item => item !== face)
+
+    localStorage.setItem(IDLE_FACE_CUSTOM_KEY, JSON.stringify(nextFaces))
+    setCustomFaces(nextFaces)
+
+    if (idleFace === face) {
+      onIdleFaceChange(DEFAULT_IDLE_FACES[0])
+    }
   }
 
   return (
@@ -192,34 +242,46 @@ export default function Settings({
           </div>
         </div>
 
+
         {/* 計時器顯示設定 */}
         <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="mb-3 font-medium">	{t('settings.timer.title')}</h2>
+          <h2 className="mb-3 font-medium">
+            {t('settings.timer.title')}
+          </h2>
 
-          <div className="flex flex-col gap-3">
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={hideStopwatch}
-                onChange={e => onHideStopwatchChange(e.target.checked)}
-              />
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              aria-pressed={hideStopwatch}
+              onClick={() => onHideStopwatchChange(!hideStopwatch)}
+              className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 font-medium transition-colors ${hideStopwatch
+                ? 'border-border bg-surface-secondary text-text-secondary'
+                : 'border-transparent bg-primary text-background hover:opacity-80'
+                }`}
+            >
+              <Clock size={18} />
               {t('settings.timer.hideStopwatch')}
-            </label>
+            </button>
 
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={hideCountdown}
-                onChange={e => onHideCountdownChange(e.target.checked)}
-              />
+            <button
+              type="button"
+              aria-pressed={hideCountdown}
+              onClick={() => onHideCountdownChange(!hideCountdown)}
+              className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 font-medium transition-colors ${hideCountdown
+                ? 'border-border bg-surface-secondary text-text-secondary'
+                : 'border-transparent bg-primary text-background hover:opacity-80'
+                }`}
+            >
+              <Timer size={18} />
               {t('settings.timer.hideCountdown')}
-            </label>
+            </button>
           </div>
 
           <p className="mt-3 text-sm text-text-secondary">
             {t('settings.timer.hiddenDescription')}
           </p>
         </div>
+
 
         {/* 外觀設定 */}
         <div className="rounded-lg border border-border bg-surface p-4">
@@ -298,6 +360,77 @@ export default function Settings({
               ))}
             </div>
           </div>
+
+          {/* 待機顏文字設定 */}
+          <div className="mt-5 border-t border-border pt-4">
+            <h3 className="mb-3 font-medium">{t('settings.idleFace.title')}</h3>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {DEFAULT_IDLE_FACES.map(face => (
+                <button
+                  key={face}
+                  type="button"
+                  aria-pressed={idleFace === face}
+                  onClick={() => onIdleFaceChange(face)}
+                  className={`rounded-lg border p-3 text-center transition-all ${idleFace === face
+                    ? 'border-accent ring-2 ring-accent'
+                    : 'border-border hover:border-accent'
+                    }`}
+                >
+                  {face}
+                </button>
+              ))}
+
+              {customFaces.map(face => (
+                <div key={face} className="flex gap-1">
+                  <button
+                    type="button"
+                    aria-pressed={idleFace === face}
+                    onClick={() => onIdleFaceChange(face)}
+                    className={`min-w-0 flex-1 rounded-lg border p-3 text-center transition-all ${idleFace === face
+                      ? 'border-accent ring-2 ring-accent'
+                      : 'border-border hover:border-accent'
+                      }`}
+                  >
+                    {face}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label={t('settings.idleFace.delete', { face })}
+                    onClick={() => removeCustomFace(face)}
+                    className="rounded-lg border border-border px-2 text-text-secondary hover:border-red-500 hover:text-red-500"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex gap-2">
+              <input
+                type="text"
+                value={newCustomFace}
+                maxLength={16}
+                placeholder={t('settings.idleFace.placeholder', { max: 16 })}
+                onChange={e => setNewCustomFace(e.target.value)}
+                className="min-w-0 flex-1 rounded-lg border border-border bg-surface-secondary px-3 py-2 text-text-primary"
+              />
+
+              <button
+                type="button"
+                disabled={
+                  !newCustomFace.trim() ||
+                  customFaces.includes(newCustomFace.trim())
+                }
+                onClick={addCustomFace}
+                className="flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-background transition-opacity hover:opacity-80 disabled:opacity-40"
+              >
+                <Plus size={16} />
+                {t('settings.idleFace.add')}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* 每日打卡重置時間 */}
@@ -336,6 +469,8 @@ export default function Settings({
             onChange={onDateTimeSettingsChange}
           />
         </div>
+        {/* 資料管理 */}
+        <DataManagement />
       </div>
     </section>
   )
