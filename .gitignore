@@ -38,3 +38,9 @@ dist-ssr
 # iOS build artifacts
 /build/
 /src-tauri/gen/apple/
+
+# Android signing key
+*.jks
+
+# Android signing configuration
+/src-tauri/gen/android/keystore.properties
