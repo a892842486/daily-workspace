@@ -17,6 +17,15 @@ const RECORD_ARRAY_KEYS = [
     'eventRecords',
 ] as const
 
+const NAVIGATION_ITEMS = [
+    'pomodoro',
+    'workspace',
+    'calendar',
+    'stopwatch',
+    'countdown',
+    'settings',
+] as const
+
 type ImportMode = 'merge' | 'replace'
 
 export type BackupValidationResult = {
@@ -126,6 +135,18 @@ function isValidJsonData(key: BackupKey, value: unknown): boolean {
         case 'pomodoroTimerState':
             return isObject(value)
 
+        case 'navigationOrder':
+            return (
+                Array.isArray(value) &&
+                value.length === NAVIGATION_ITEMS.length &&
+                value.every(
+                    item =>
+                        typeof item === 'string' &&
+                        NAVIGATION_ITEMS.includes(item as typeof NAVIGATION_ITEMS[number])
+                ) &&
+                new Set(value).size === NAVIGATION_ITEMS.length
+            )
+
         case 'countdownPresets':
             return (
                 Array.isArray(value) &&
@@ -228,6 +249,7 @@ export function validateBackup(
                 'pomodoroDurations',
                 'pomodoroTimerState',
                 'countdownPresets',
+                'navigationOrder',
             ]
 
             if (jsonKeys.includes(backupKey)) {

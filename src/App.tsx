@@ -97,6 +97,45 @@ const PAGE_MIGRATION: Record<string, Page> = {
   pomodoro: 'pomodoro',
 }
 
+// 導覽列項目識別值。
+const DEFAULT_NAVIGATION_ORDER = [
+  'pomodoro',
+  'workspace',
+  'calendar',
+  'stopwatch',
+  'countdown',
+  'settings',
+] as const
+
+type NavigationItem = typeof DEFAULT_NAVIGATION_ORDER[number]
+
+const NAVIGATION_ORDER_KEY = 'navigationOrder'
+
+// 讀取導覽列順序，並補齊未記錄的項目。
+function getNavigationOrder(): NavigationItem[] {
+  const saved = localStorage.getItem(NAVIGATION_ORDER_KEY)
+
+  if (!saved) return [...DEFAULT_NAVIGATION_ORDER]
+
+  try {
+    const parsed: unknown = JSON.parse(saved)
+
+    if (!Array.isArray(parsed)) return [...DEFAULT_NAVIGATION_ORDER]
+
+    const validItems = parsed.filter(
+      (item): item is NavigationItem =>
+        DEFAULT_NAVIGATION_ORDER.includes(item as NavigationItem)
+    )
+
+    return [
+      ...validItems,
+      ...DEFAULT_NAVIGATION_ORDER.filter(item => !validItems.includes(item)),
+    ]
+  } catch {
+    return [...DEFAULT_NAVIGATION_ORDER]
+  }
+}
+
 // 工作區頁籤識別值。
 type WorkspaceTab = 'tasks' | 'notes'
 
@@ -134,6 +173,18 @@ function App() {
     const savedPage = localStorage.getItem('page')
     return PAGE_MIGRATION[savedPage ?? ''] ?? 'workspace'
   })
+
+  // 導覽列項目順序。
+  const [navigationOrder, setNavigationOrder] =
+    useState<NavigationItem[]>(getNavigationOrder)
+
+  // 記錄目前正在拖曳的導覽項目。
+  const [draggedItemId, setDraggedItemId] =
+    useState<NavigationItem | null>(null)
+
+  // 記錄目前拖曳經過的目標項目。
+  const [dragOverItemId, setDragOverItemId] =
+    useState<NavigationItem | null>(null)
 
   // 工作區內部頁籤：工作代辦／自由便籤。
   // 讀取上次選擇的工作區頁籤；沒有紀錄時預設工作代辦。
@@ -276,6 +327,26 @@ function App() {
     return 'system'
   })
 
+  // 移動導覽列項目。
+  const moveNavigationItem = (
+    draggedId: NavigationItem,
+    targetId: NavigationItem
+  ) => {
+    setNavigationOrder(current => {
+      const next = [...current]
+
+      const draggedIndex = next.indexOf(draggedId)
+      const targetIndex = next.indexOf(targetId)
+
+      if (draggedIndex === -1 || targetIndex === -1) return current
+
+      next.splice(draggedIndex, 1)
+      next.splice(targetIndex, 0, draggedId)
+
+      return next
+    })
+  }
+
   // 自動儲存主題
   useEffect(() => {
     localStorage.setItem(THEME_KEY, theme)
@@ -290,6 +361,14 @@ function App() {
   useEffect(() => {
     localStorage.setItem(IDLE_FACE_KEY, idleFace)
   }, [idleFace])
+
+  // 自動儲存導覽列順序。
+  useEffect(() => {
+    localStorage.setItem(
+      NAVIGATION_ORDER_KEY,
+      JSON.stringify(navigationOrder)
+    )
+  }, [navigationOrder])
 
   // useEffect：處理 React 渲染後需要執行的副作用。
   // [page]：當 page 改變時，將最新頁面儲存到 localStorage。
@@ -358,79 +437,131 @@ function App() {
       className="min-h-screen bg-background text-text-primary"
     >
       <div className="pt-[var(--safe-area-top,0px)]">
+
         {/* 頂部導覽列 */}
         <nav className="flex items-center gap-4 border-b border-border px-4 py-2">
           <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap">
-            {/* GlobalTimer */}
-            <GlobalTimer
-              label="🍅"
-              displayTime={timerDisplayInfo?.displayTime ?? idleFace}
-              isRunning={timerDisplayInfo?.isRunning ?? false}
-              onClick={() => setPage('pomodoro')}
-            />
+            {navigationOrder.map(item => {
+              // 隱藏計時器時不顯示按鈕，但保留排序位置。
+              if (item === 'stopwatch' && hideStopwatch) return null
+              if (item === 'countdown' && hideCountdown) return null
 
-            {/* Workspace */}
-            <button
-              onClick={() => setPage('workspace')}
-              title={t('navigation.workspace')}
-              className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
-            >
-              <LayoutDashboard size={20} />
-            </button>
+              return (
+                <div
+                  key={item}
+                  draggable
+                  onDragStart={e => {
+                    setDraggedItemId(item)
+                    e.dataTransfer.setData('text/plain', item)
+                    e.dataTransfer.effectAllowed = 'move'
+                  }}
+                  onDragEnd={() => {
+                    setDraggedItemId(null)
+                    setDragOverItemId(null)
+                  }}
+                  onDragOver={e => {
+                    e.preventDefault()
 
-            {/* Calendar */}
-            <button
-              onClick={() => setPage('calendar')}
-              title={t('navigation.calendar')}
-              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-            >
-              <CalendarDays size={20} />
-            </button>
+                    if (draggedItemId && draggedItemId !== item) {
+                      setDragOverItemId(item)
+                    }
+                  }}
+                  onDragLeave={e => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setDragOverItemId(null)
+                    }
+                  }}
+                  onDrop={e => {
+                    e.preventDefault()
 
-            {/* Stopwatch */}
-            {!hideStopwatch && (
-              <button
-                onClick={() => setPage('stopwatch')}
-                title={t('navigation.stopwatch')}
-                className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-              >
-                <StopwatchIcon size={20} />
-                {stopwatchDisplayTime && (
-                  <span className="text-sm font-medium tabular-nums">
-                    {stopwatchDisplayTime}
-                  </span>
-                )}
-              </button>
-            )}
+                    const draggedId = e.dataTransfer.getData('text/plain') as NavigationItem
 
-            {/* Countdown */}
-            {!hideCountdown && (
-              <button
-                onClick={() => setPage('countdown')}
-                title={t('navigation.countdown')}
-                className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-              >
-                <Timer size={20} />
-                {countdownDisplayTime && (
-                  <span className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
-                    ? 'text-success'
-                    : ''
-                    }`}>
-                    {countdownDisplayTime}
-                  </span>
-                )}
-              </button>
-            )}
+                    moveNavigationItem(draggedId, item)
+                    setDraggedItemId(null)
+                    setDragOverItemId(null)
+                  }}
+                  className={`rounded-lg transition-colors ${draggedItemId === item ? 'opacity-50' : ''
+                    } ${dragOverItemId === item
+                      ? 'bg-surface-secondary ring-2 ring-accent'
+                      : ''
+                    }`}
+                >
+                  {item === 'pomodoro' && (
+                    <GlobalTimer
+                      label="🍅"
+                      displayTime={timerDisplayInfo?.displayTime ?? idleFace}
+                      isRunning={timerDisplayInfo?.isRunning ?? false}
+                      onClick={() => setPage('pomodoro')}
+                    />
+                  )}
 
-            {/* Settings */}
-            <button
-              onClick={() => setPage('settings')}
-              title={t('navigation.settings')}
-              className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+                  {item === 'workspace' && (
+                    <button
+                      onClick={() => setPage('workspace')}
+                      title={t('navigation.workspace')}
+                      className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
+                    >
+                      <LayoutDashboard size={20} />
+                    </button>
+                  )}
 
-            >
-              <SettingsIcon size={20} />
-            </button>
+                  {item === 'calendar' && (
+                    <button
+                      onClick={() => setPage('calendar')}
+                      title={t('navigation.calendar')}
+                      className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+                    >
+                      <CalendarDays size={20} />
+                    </button>
+                  )}
+
+                  {item === 'stopwatch' && (
+                    <button
+                      onClick={() => setPage('stopwatch')}
+                      title={t('navigation.stopwatch')}
+                      className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
+                    >
+                      <StopwatchIcon size={20} />
+                      {stopwatchDisplayTime && (
+                        <span className="text-sm font-medium tabular-nums">
+                          {stopwatchDisplayTime}
+                        </span>
+                      )}
+                    </button>
+                  )}
+
+                  {item === 'countdown' && (
+                    <button
+                      onClick={() => setPage('countdown')}
+                      title={t('navigation.countdown')}
+                      className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
+                    >
+                      <Timer size={20} />
+                      {countdownDisplayTime && (
+                        <span
+                          className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
+                              ? 'text-success'
+                              : ''
+                            }`}
+                        >
+                          {countdownDisplayTime}
+                        </span>
+                      )}
+                    </button>
+                  )}
+
+                  {item === 'settings' && (
+                    <button
+                      onClick={() => setPage('settings')}
+                      title={t('navigation.settings')}
+                      className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+                    >
+                      <SettingsIcon size={20} />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
           </div>
 
           {/* 根據全域設定顯示右上角日期時間。 */}

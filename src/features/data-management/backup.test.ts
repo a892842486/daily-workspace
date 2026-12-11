@@ -38,6 +38,25 @@ describe('backup', () => {
             expect(backup.data.tasks).toBe('[]')
             expect(backup.data.notes).toBeNull()
         })
+
+        it('應匯出導覽列排序', () => {
+            const navigationOrder = [
+                'workspace',
+                'pomodoro',
+                'calendar',
+                'settings',
+                'stopwatch',
+                'countdown',
+            ]
+
+            storage.set('navigationOrder', JSON.stringify(navigationOrder))
+
+            const backup = exportBackup()
+
+            expect(backup.data.navigationOrder).toBe(
+                JSON.stringify(navigationOrder)
+            )
+        })
     })
 
     describe('validateBackup', () => {
@@ -91,6 +110,48 @@ describe('backup', () => {
             })
 
             expect(result.valid).toBe(false)
+        })
+
+        it('應接受有效的導覽列排序', () => {
+            const result = validateBackup({
+                app: 'daily-workspace',
+                schemaVersion: 1,
+                exportedAt: new Date().toISOString(),
+                data: {
+                    navigationOrder: JSON.stringify([
+                        'workspace',
+                        'pomodoro',
+                        'calendar',
+                        'settings',
+                        'stopwatch',
+                        'countdown',
+                    ]),
+                },
+            })
+
+            expect(result.valid).toBe(true)
+            expect(result.importedKeys).toContain('navigationOrder')
+        })
+
+        it('應跳過包含重複項目的導覽列排序', () => {
+            const result = validateBackup({
+                app: 'daily-workspace',
+                schemaVersion: 1,
+                exportedAt: new Date().toISOString(),
+                data: {
+                    navigationOrder: JSON.stringify([
+                        'workspace',
+                        'pomodoro',
+                        'calendar',
+                        'settings',
+                        'stopwatch',
+                        'workspace',
+                    ]),
+                },
+            })
+
+            expect(result.valid).toBe(true)
+            expect(result.skippedKeys).toContain('navigationOrder')
         })
     })
 
@@ -361,6 +422,25 @@ describe('backup', () => {
             expect(storage.get('tasks')).toBe('[]')
             expect(storage.has('notes')).toBe(false)
             expect(storage.has('workspaceTheme')).toBe(false)
+        })
+
+        it('應完整還原導覽列排序', () => {
+            const navigationOrder = [
+                'workspace',
+                'pomodoro',
+                'calendar',
+                'settings',
+                'stopwatch',
+                'countdown',
+            ]
+
+            importBackup({
+                navigationOrder: JSON.stringify(navigationOrder),
+            }, 'replace')
+
+            expect(
+                JSON.parse(storage.get('navigationOrder')!)
+            ).toEqual(navigationOrder)
         })
     })
 })

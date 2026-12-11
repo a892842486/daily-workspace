@@ -24,6 +24,7 @@ export const BACKUP_KEYS = {
     'hideCountdown',
     'idleFace',
     'idleFaceCustom',
+    'navigationOrder',
   ],
   timers: [
     'pomodoroDurations',

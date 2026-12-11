@@ -47,8 +47,8 @@ export default function DateTimeSettings({
         { key: 'showTime', label: 'settings.dateTime.displayItems.time' },
     ] as const
 
-    const selectClass =
-        'w-48 rounded-lg border border-border bg-surface-secondary px-3 py-2 text-sm text-text-primary outline-none cursor-pointer'
+const selectClass =
+    'h-11 w-48 rounded-lg border border-border bg-surface-secondary px-3 text-sm leading-normal text-text-primary outline-none cursor-pointer'
 
     return (
         <section className="flex w-full flex-col gap-5">

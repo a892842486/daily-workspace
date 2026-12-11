@@ -208,7 +208,7 @@ export default function Settings({
     <section>
       <div className="mx-auto flex max-w-2xl flex-col gap-2">
         {/* 語言設定 */}
-        <div className="rounded border border-border bg-surface px-3 py-2 text-text-primary">
+        <div className="rounded-lg border border-border bg-surface p-4 text-text-primary">
           <div className="flex items-center justify-between gap-3">
             <label
               htmlFor="workspace-language"
@@ -226,7 +226,7 @@ export default function Settings({
                 localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
                 void i18n.changeLanguage(language)
               }}
-              className="h-11 rounded border border-border bg-surface-secondary px-3 text-text-primary"
+              className="h-11 rounded-lg border border-border bg-surface-secondary px-3 text-text-primary"
             >
               <option value="zh-TW">繁體中文</option>
               <option value="nan-TW">台語</option>
@@ -446,7 +446,7 @@ export default function Settings({
             id="reset-hour"
             value={resetHour}
             onChange={e => updateResetHour(Number(e.target.value))}
-            className="rounded border border-border bg-surface-secondary px-3 py-2 text-text-primary"
+            className="h-11 rounded-lg border border-border bg-surface-secondary px-3 text-text-primary"
           >
             {Array.from({ length: 24 }, (_, hour) => (
               <option key={hour} value={hour}>
