@@ -39,7 +39,9 @@ export default function DailyChecklist({
     const completedCount = items.filter(item => item.checked).length
 
     return (
-        <section className="mb-6 rounded-lg border border-border">
+        <section
+            className="mb-6 rounded-lg border border-border"
+        >
             <button
                 onClick={() => setIsChecklistOpen(!isChecklistOpen)}
                 aria-expanded={isChecklistOpen}

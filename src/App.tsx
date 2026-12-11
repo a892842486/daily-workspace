@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import DailyChecklist from './features/daily-checklist/DailyChecklist'
@@ -174,9 +174,185 @@ function App() {
     return PAGE_MIGRATION[savedPage ?? ''] ?? 'workspace'
   })
 
+  const [isPageTransitionEnabled, setIsPageTransitionEnabled] = useState(false)
+
+  const navigateToPage = (targetPage: Page) => {
+    if (targetPage === page) return
+
+    setIsPageTransitionEnabled(true)
+    setPage(targetPage)
+  }
+
+  // 開始辨識頁面滑動手勢。
+  const handleSwipePointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (isPageTransitionEnabled) return
+    // 只接受主要指標：滑鼠左鍵或單指觸控。
+    if (!event.isPrimary) return
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'touch') return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+
+    const target = event.target
+
+    if (!(target instanceof Element)) return
+
+    // 排除互動元件、可拖曳項目及明確禁止頁面滑動的區域。
+    if (
+      target.closest(
+        'button:not([data-page-swipe]), input, textarea, select, a, [contenteditable="true"], [role="button"]'
+      )
+    ) {
+      return
+    }
+
+    // 記錄手勢起點。
+    swipeStartRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      direction: null,
+    }
+    setIsSwipeGestureActive(true)
+  }
+
+  // 記錄目前手勢造成的頁面水平位移。
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0)
+  const [isSwipeGestureActive, setIsSwipeGestureActive] = useState(false)
+
+  // 監測目前頁面的實際高度。
+  const activePageRef = useRef<HTMLElement | null>(null)
+  const [activePageHeight, setActivePageHeight] = useState<number | null>(null)
+
+  // 頁面切換或內容高度改變時，更新滑動區域高度。
+  useEffect(() => {
+    const element = activePageRef.current
+
+    if (!element) return
+
+    const updateHeight = () => {
+      setActivePageHeight(element.getBoundingClientRect().height)
+    }
+
+    updateHeight()
+
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [page])
+
+  // 辨識移動方向，並讓頁面跟隨水平手勢移動。
+  const handleSwipePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const start = swipeStartRef.current
+
+    if (!start || start.pointerId !== event.pointerId) return
+
+    const deltaX = event.clientX - start.startX
+    const deltaY = Math.abs(event.clientY - start.startY)
+
+    // 移動距離太短時，視為一般點擊或微小位移。
+    if (Math.max(Math.abs(deltaX), deltaY) < 8) return
+
+    // 垂直移動代表一般頁面捲動，取消手勢辨識。
+    if (deltaY >= Math.abs(deltaX)) {
+      swipeStartRef.current = null
+      setIsSwipeGestureActive(false)
+      return
+    }
+    // 記錄這是一個水平手勢。
+    if (start.direction !== 'horizontal') {
+      start.direction = 'horizontal'
+    }
+
+    // 水平拖曳時，阻止瀏覽器繼續選取文字。
+    if (event.cancelable) {
+      event.preventDefault()
+    }
+
+    // 到達最左側時，提供橡皮筋阻力。
+    if (deltaX > 0 && currentPageIndex <= 0) {
+      setSwipeOffsetX(Math.min(deltaX * 0.25, 60))
+      return
+    }
+
+    // 到達最右側時，提供橡皮筋阻力。
+    if (deltaX < 0 && currentPageIndex >= swipePages.length - 1) {
+      setSwipeOffsetX(Math.max(deltaX * 0.25, -60))
+      return
+    }
+
+    // 讓頁面依照手勢距離同步移動。
+    setSwipeOffsetX(deltaX)
+  }
+
+  // 結束手勢，平滑回到目前頁面。
+  // 結束手勢，依照拖曳距離決定是否切換頁面。
+  const handleSwipePointerEnd = (event: React.PointerEvent<HTMLElement>) => {
+    const start = swipeStartRef.current
+
+    if (!start || start.pointerId !== event.pointerId) return
+
+    swipeStartRef.current = null
+    setIsSwipeGestureActive(false)
+
+    // 沒有成功辨識成水平手勢，不執行切頁。
+    if (start.direction !== 'horizontal') return
+
+    // 拖曳距離超過 80px 才切換頁面。
+    const swipeThreshold = 80
+
+    if (swipeOffsetX <= -swipeThreshold) {
+      // 往左滑：切換下一頁。
+      const nextPage = swipePages[currentPageIndex + 1]
+
+      if (nextPage) {
+        window.scrollTo(0, 0)
+        navigateToPage(nextPage)
+        setSwipeOffsetX(0)
+        return
+      }
+    }
+
+    if (swipeOffsetX >= swipeThreshold) {
+      // 往右滑：切換上一頁。
+      const previousPage = swipePages[currentPageIndex - 1]
+
+      if (previousPage) {
+        window.scrollTo(0, 0)
+        navigateToPage(previousPage)
+        setSwipeOffsetX(0)
+        return
+      }
+    }
+
+    // 距離不足或已經到達邊界，回到原頁。
+    if (swipeOffsetX !== 0) {
+      setIsPageTransitionEnabled(true)
+      setSwipeOffsetX(0)
+    }
+  }
+
+  // 記錄目前頁面滑動手勢的起點與方向。
+  const swipeStartRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    direction: 'horizontal' | null
+  } | null>(null)
+
   // 導覽列項目順序。
   const [navigationOrder, setNavigationOrder] =
     useState<NavigationItem[]>(getNavigationOrder)
+
+  // 記錄導覽列容器與各項目的實際位置。
+  const navigationContainerRef = useRef<HTMLDivElement | null>(null)
+  const navigationItemRefs = useRef<
+    Partial<Record<NavigationItem, HTMLDivElement | null>>
+  >({})
+
+  // 儲存各導覽項目的位置與寬度。
+  const [navigationItemBounds, setNavigationItemBounds] = useState<
+    Partial<Record<NavigationItem, { left: number; width: number }>>
+  >({})
 
   // 記錄目前正在拖曳的導覽項目。
   const [draggedItemId, setDraggedItemId] =
@@ -216,6 +392,18 @@ function App() {
   const [hideCountdown, setHideCountdown] = useState(() => {
     return localStorage.getItem(HIDE_COUNTDOWN_KEY) === 'true'
   })
+
+  // 取得實際參與頁面滑動的導覽順序。
+  // 隱藏的計時器不參與頁面切換。
+  const swipePages = navigationOrder.filter(item => {
+    if (item === 'stopwatch' && hideStopwatch) return false
+    if (item === 'countdown' && hideCountdown) return false
+
+    return true
+  })
+
+  // 取得目前頁面在滑動順序中的位置。
+  const currentPageIndex = swipePages.indexOf(page)
 
   // 待機顏文字設定。
   const [idleFace, setIdleFace] = useState(() => {
@@ -347,6 +535,82 @@ function App() {
     })
   }
 
+  // 計算導覽列在頁面邊界的橡皮筋位移。
+  const navigationRubberBandOffsetX =
+    (currentPageIndex === 0 && swipeOffsetX > 0) ||
+      (currentPageIndex === swipePages.length - 1 && swipeOffsetX < 0)
+      ? swipeOffsetX
+      : 0
+
+  // 計算目前主題色膠囊的位置。
+  const currentBounds = navigationItemBounds[page]
+
+  let indicatorLeft = currentBounds?.left ?? 0
+  let indicatorWidth = currentBounds?.width ?? 0
+
+  // 水平滑動時，讓膠囊同步移向相鄰頁面。
+  if (currentBounds && swipeOffsetX !== 0) {
+    const direction = swipeOffsetX < 0 ? 1 : -1
+    const targetPage = swipePages[currentPageIndex + direction]
+    const targetBounds = targetPage
+      ? navigationItemBounds[targetPage]
+      : undefined
+
+    if (targetBounds) {
+      const progress = Math.min(
+        Math.abs(swipeOffsetX) / window.innerWidth,
+        1
+      )
+
+      indicatorLeft += (targetBounds.left - currentBounds.left) * progress
+
+      indicatorWidth +=
+        (targetBounds.width - currentBounds.width) * progress
+    }
+  }
+
+  // 監測導覽項目的實際位置與寬度。
+  useEffect(() => {
+    const container = navigationContainerRef.current
+
+    if (!container) return
+
+    const updateBounds = () => {
+      const containerRect = container.getBoundingClientRect()
+
+      const bounds: Partial<
+        Record<NavigationItem, { left: number; width: number }>
+      > = {}
+
+      navigationOrder.forEach(item => {
+        const element = navigationItemRefs.current[item]
+
+        if (!element) return
+
+        const rect = element.getBoundingClientRect()
+
+        bounds[item] = {
+          left: rect.left - containerRect.left,
+          width: rect.width,
+        }
+      })
+
+      setNavigationItemBounds(bounds)
+    }
+
+    updateBounds()
+
+    const observer = new ResizeObserver(updateBounds)
+
+    observer.observe(container)
+
+    Object.values(navigationItemRefs.current).forEach(element => {
+      if (element) observer.observe(element)
+    })
+
+    return () => observer.disconnect()
+  }, [navigationOrder, hideStopwatch, hideCountdown])
+
   // 自動儲存主題
   useEffect(() => {
     localStorage.setItem(THEME_KEY, theme)
@@ -430,6 +694,178 @@ function App() {
       : idleFace
   }, [timerDisplayInfo, stopwatchDisplayTime, countdownDisplayTime, idleFace])
 
+
+  // 根據指定頁面渲染一般頁面內容。
+  // 計時器頁面仍由下方原本的單一實例負責渲染。
+  const renderPageContent = (targetPage: Page) => {
+    if (targetPage === 'workspace') {
+      return (
+        <div>
+          {/* 每日打卡 */}
+          <DailyChecklist
+            items={dailyChecklistItems}
+            addItem={addChecklistItem}
+            updateItem={updateChecklistItem}
+            toggleItem={toggleChecklistItem}
+            deleteItem={deleteChecklistItem}
+            moveItem={moveChecklistItem}
+          />
+
+          {/* 工作區頁籤 */}
+          <div className="mb-6 flex gap-4 border-b border-border">
+            <button
+              onClick={() => setWorkspaceTab('tasks')}
+              className={`cursor-pointer pb-2 ${workspaceTab === 'tasks'
+                ? 'border-b-2 border-accent font-bold text-text-primary'
+                : 'text-text-secondary'
+                }`}
+            >
+              {t('workspaceTabs.tasks')}
+            </button>
+
+            <button
+              onClick={() => setWorkspaceTab('notes')}
+              className={`cursor-pointer pb-2 ${workspaceTab === 'notes'
+                ? 'border-b-2 border-accent font-bold text-text-primary'
+                : 'text-text-secondary'
+                }`}
+            >
+              {t('workspaceTabs.notes')}
+            </button>
+          </div>
+
+          {workspaceTab === 'notes' ? (
+            <FreeNotes />
+          ) : (
+            <KanbanBoard
+              tasks={tasks}
+              workspaceDate={workspaceDate}
+              addTask={addTask}
+              updateTask={updateTask}
+              updateTaskStatus={updateTaskStatus}
+              moveTask={moveTask}
+              deleteTask={deleteTask}
+            />
+          )}
+        </div>
+      )
+    }
+
+    if (targetPage === 'calendar') {
+      return (
+        <Calendar
+          focusRecords={focusRecords}
+          dailyChecklistItems={dailyChecklistItems}
+          dailyChecklistDate={dailyChecklistDate}
+          dailyChecklistHistory={dailyChecklistHistory}
+          addChecklistItemForDate={addItemForDate}
+          updateChecklistItemForDate={updateItemForDate}
+          toggleChecklistItemForDate={toggleItemForDate}
+          deleteChecklistItemForDate={deleteItemForDate}
+          moveChecklistItemForDate={moveItemForDate}
+          tasks={tasks}
+          eventRecords={eventRecords}
+          addEventRecord={addEventRecord}
+          updateEventRecord={updateEventRecord}
+          deleteEventRecord={deleteEventRecord}
+          updateTask={updateTask}
+          deleteTask={deleteTask}
+          dailyTitles={dailyTitles}
+          dateTimeSettings={dateTimeSettings}
+          addFocusRecord={addFocusRecord}
+          updateFocusNote={updateFocusNote}
+          deleteFocusRecord={deleteFocusRecord}
+          updateDailyTitle={updateDailyTitle}
+        />
+      )
+    }
+
+    if (targetPage === 'settings') {
+      return (
+        <Settings
+          dateTimeSettings={dateTimeSettings}
+          onDateTimeSettingsChange={setDateTimeSettings}
+          hideStopwatch={hideStopwatch}
+          hideCountdown={hideCountdown}
+          onHideStopwatchChange={hidden => {
+            setHideStopwatch(hidden)
+
+            if (hidden) {
+              setStopwatchDisplayTime(null)
+            }
+          }}
+          onHideCountdownChange={hidden => {
+            setHideCountdown(hidden)
+
+            if (hidden) {
+              setCountdownDisplayTime(null)
+            }
+          }}
+          theme={theme}
+          onThemeChange={setTheme}
+          font={font}
+          onFontChange={setFont}
+          idleFace={idleFace}
+          onIdleFaceChange={setIdleFace}
+        />
+      )
+    }
+
+    return null
+  }
+
+
+  // 渲染計時器頁面。
+  // 每個計時器固定在自己的頁面位置，避免切換時重新掛載。
+  const renderTimerPage = (targetPage: Page, isNear: boolean) => {
+    if (targetPage === 'stopwatch' && !hideStopwatch) {
+      return (
+        <div className={isNear ? '' : 'hidden'}>
+          <Stopwatch
+            onDisplayTimeChange={setStopwatchDisplayTime}
+          />
+        </div>
+      )
+    }
+
+    if (targetPage === 'countdown' && !hideCountdown) {
+      return (
+        <div className={isNear ? '' : 'hidden'}>
+          <Countdown
+            onDisplayTimeChange={setCountdownDisplayTime}
+          />
+        </div>
+      )
+    }
+
+    if (targetPage === 'pomodoro') {
+      return (
+        <div className={isNear ? '' : 'hidden'}>
+          <PomodoroTimer
+            onTimerDisplayInfoChange={setTimerDisplayInfo}
+            focusRecords={focusRecords}
+            tasks={tasks}
+            eventRecords={eventRecords}
+            addEventRecord={addEventRecord}
+            updateEventRecord={updateEventRecord}
+            deleteEventRecord={deleteEventRecord}
+            updateTask={updateTask}
+            deleteTask={deleteTask}
+            dailyTitles={dailyTitles}
+            dateTimeSettings={dateTimeSettings}
+            addFocusRecord={addFocusRecord}
+            updateFocusNote={updateFocusNote}
+            deleteFocusRecord={deleteFocusRecord}
+            updateDailyTitle={updateDailyTitle}
+          />
+        </div>
+      )
+    }
+
+    return null
+  }
+
+
   return (
     <div
       data-theme={theme}
@@ -440,128 +876,160 @@ function App() {
 
         {/* 頂部導覽列 */}
         <nav className="flex items-center gap-4 border-b border-border px-4 py-2">
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap">
-            {navigationOrder.map(item => {
-              // 隱藏計時器時不顯示按鈕，但保留排序位置。
-              if (item === 'stopwatch' && hideStopwatch) return null
-              if (item === 'countdown' && hideCountdown) return null
-
-              return (
+          <div className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              ref={navigationContainerRef}
+              className={`relative flex w-max flex-nowrap items-center gap-2 ${isSwipeGestureActive
+                ? ''
+                : 'transition-transform duration-300 ease-out'
+                }`}
+              style={{
+                transform: `translateX(${navigationRubberBandOffsetX}px)`,
+              }}
+            >
+              {/* 主題色選取膠囊 */}
+              {currentBounds && (
                 <div
-                  key={item}
-                  draggable
-                  onDragStart={e => {
-                    setDraggedItemId(item)
-                    e.dataTransfer.setData('text/plain', item)
-                    e.dataTransfer.effectAllowed = 'move'
-                  }}
-                  onDragEnd={() => {
-                    setDraggedItemId(null)
-                    setDragOverItemId(null)
-                  }}
-                  onDragOver={e => {
-                    e.preventDefault()
-
-                    if (draggedItemId && draggedItemId !== item) {
-                      setDragOverItemId(item)
-                    }
-                  }}
-                  onDragLeave={e => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                      setDragOverItemId(null)
-                    }
-                  }}
-                  onDrop={e => {
-                    e.preventDefault()
-
-                    const draggedId = e.dataTransfer.getData('text/plain') as NavigationItem
-
-                    moveNavigationItem(draggedId, item)
-                    setDraggedItemId(null)
-                    setDragOverItemId(null)
-                  }}
-                  className={`rounded-lg transition-colors ${draggedItemId === item ? 'opacity-50' : ''
-                    } ${dragOverItemId === item
-                      ? 'bg-surface-secondary ring-2 ring-accent'
-                      : ''
+                  className={`pointer-events-none absolute inset-y-0 z-0 rounded-lg bg-accent/25 ${isSwipeGestureActive && !isPageTransitionEnabled
+                    ? ''
+                    : 'transition-all duration-300 ease-out'
                     }`}
-                >
-                  {item === 'pomodoro' && (
-                    <GlobalTimer
-                      label="🍅"
-                      displayTime={timerDisplayInfo?.displayTime ?? idleFace}
-                      isRunning={timerDisplayInfo?.isRunning ?? false}
-                      onClick={() => setPage('pomodoro')}
-                    />
-                  )}
+                  style={{
+                    left: indicatorLeft,
+                    width: indicatorWidth,
+                  }}
+                />
+              )}
+              {navigationOrder.map(item => {
+                // 隱藏計時器時不顯示按鈕，但保留排序位置。
+                if (item === 'stopwatch' && hideStopwatch) return null
+                if (item === 'countdown' && hideCountdown) return null
 
-                  {item === 'workspace' && (
-                    <button
-                      onClick={() => setPage('workspace')}
-                      title={t('navigation.workspace')}
-                      className="flex items-center justify-center rounded-lg p-2 hover:bg-surface-secondary transition-colors"
-                    >
-                      <LayoutDashboard size={20} />
-                    </button>
-                  )}
+                return (
+                  <div
+                    key={item}
+                    ref={element => {
+                      navigationItemRefs.current[item] = element
+                    }}
+                    draggable
+                    onDragStart={e => {
+                      setDraggedItemId(item)
+                      e.dataTransfer.setData('text/plain', item)
+                      e.dataTransfer.effectAllowed = 'move'
+                    }}
+                    onDragEnd={() => {
+                      setDraggedItemId(null)
+                      setDragOverItemId(null)
+                    }}
+                    onDragOver={e => {
+                      e.preventDefault()
 
-                  {item === 'calendar' && (
-                    <button
-                      onClick={() => setPage('calendar')}
-                      title={t('navigation.calendar')}
-                      className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-                    >
-                      <CalendarDays size={20} />
-                    </button>
-                  )}
+                      if (draggedItemId && draggedItemId !== item) {
+                        setDragOverItemId(item)
+                      }
+                    }}
+                    onDragLeave={e => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setDragOverItemId(null)
+                      }
+                    }}
+                    onDrop={e => {
+                      e.preventDefault()
 
-                  {item === 'stopwatch' && (
-                    <button
-                      onClick={() => setPage('stopwatch')}
-                      title={t('navigation.stopwatch')}
-                      className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-                    >
-                      <StopwatchIcon size={20} />
-                      {stopwatchDisplayTime && (
-                        <span className="text-sm font-medium tabular-nums">
-                          {stopwatchDisplayTime}
-                        </span>
-                      )}
-                    </button>
-                  )}
+                      const draggedId = e.dataTransfer.getData('text/plain') as NavigationItem
 
-                  {item === 'countdown' && (
-                    <button
-                      onClick={() => setPage('countdown')}
-                      title={t('navigation.countdown')}
-                      className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
-                    >
-                      <Timer size={20} />
-                      {countdownDisplayTime && (
-                        <span
-                          className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
+                      moveNavigationItem(draggedId, item)
+                      setDraggedItemId(null)
+                      setDragOverItemId(null)
+                    }}
+                    className={`relative z-10 rounded-lg transition-colors ${page === item ? '[&>button]:text-accent' : ''
+                      } ${draggedItemId === item ? 'opacity-50' : ''
+                      } ${dragOverItemId === item
+                        ? 'bg-surface-secondary ring-2 ring-accent'
+                        : ''
+                      }`}
+                  >
+                    {item === 'pomodoro' && (
+                      <GlobalTimer
+                        label="🍅"
+                        displayTime={timerDisplayInfo?.displayTime ?? idleFace}
+                        isRunning={timerDisplayInfo?.isRunning ?? false}
+                        isActive={page === item}
+                        onClick={() => navigateToPage('pomodoro')}
+                      />
+                    )}
+
+                    {item === 'workspace' && (
+                      <button
+                        onClick={() => navigateToPage('workspace')}
+                        title={t('navigation.workspace')}
+                        className={`flex items-center justify-center rounded-lg p-2 transition-colors ${page === 'workspace'
+                          ? 'text-accent'
+                          : 'text-text-secondary hover:bg-surface-secondary'
+                          }`}
+                      >
+                        <LayoutDashboard size={20} />
+                      </button>
+                    )}
+
+                    {item === 'calendar' && (
+                      <button
+                        onClick={() => navigateToPage('calendar')}
+                        title={t('navigation.calendar')}
+                        className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+                      >
+                        <CalendarDays size={20} />
+                      </button>
+                    )}
+
+                    {item === 'stopwatch' && (
+                      <button
+                        onClick={() => navigateToPage('stopwatch')}
+                        title={t('navigation.stopwatch')}
+                        className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
+                      >
+                        <StopwatchIcon size={20} />
+                        {stopwatchDisplayTime && (
+                          <span className="text-sm font-medium tabular-nums">
+                            {stopwatchDisplayTime}
+                          </span>
+                        )}
+                      </button>
+                    )}
+
+                    {item === 'countdown' && (
+                      <button
+                        onClick={() => navigateToPage('countdown')}
+                        title={t('navigation.countdown')}
+                        className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-secondary"
+                      >
+                        <Timer size={20} />
+                        {countdownDisplayTime && (
+                          <span
+                            className={`text-sm font-medium tabular-nums ${countdownDisplayTime.startsWith('+')
                               ? 'text-success'
                               : ''
-                            }`}
-                        >
-                          {countdownDisplayTime}
-                        </span>
-                      )}
-                    </button>
-                  )}
+                              }`}
+                          >
+                            {countdownDisplayTime}
+                          </span>
+                        )}
+                      </button>
+                    )}
 
-                  {item === 'settings' && (
-                    <button
-                      onClick={() => setPage('settings')}
-                      title={t('navigation.settings')}
-                      className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
-                    >
-                      <SettingsIcon size={20} />
-                    </button>
-                  )}
-                </div>
-              )
-            })}
+                    {item === 'settings' && (
+                      <button
+                        onClick={() => navigateToPage('settings')}
+                        title={t('navigation.settings')}
+                        className="flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-surface-secondary"
+                      >
+                        <SettingsIcon size={20} />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
           {/* 根據全域設定顯示右上角日期時間。 */}
@@ -573,157 +1041,65 @@ function App() {
         </nav>
 
         {/* 主要內容 */}
-        <main className="p-6">
-          {/* 三元運算子：條件 ? 成立時顯示 : 不成立時顯示 */}
-          {page === 'workspace' ? (
-            <div>
-              {/* 每日打卡 */}
-              <DailyChecklist
-                items={dailyChecklistItems}
-                addItem={addChecklistItem}
-                updateItem={updateChecklistItem}
-                toggleItem={toggleChecklistItem}
-                deleteItem={deleteChecklistItem}
-                moveItem={moveChecklistItem}
-              />
-
-              {/* 工作區頁籤：依 workspaceTab 決定選取樣式。 */}
-              <div className="mb-6 flex gap-4 border-b border-border">
-                <button
-                  onClick={() => setWorkspaceTab('tasks')}
-                  className={`cursor-pointer pb-2 ${workspaceTab === 'tasks'
-                    ? 'border-b-2 border-accent font-bold text-text-primary'
-                    : 'text-text-secondary'
-                    }`}
-                >
-                  {t('workspaceTabs.tasks')}
-                </button>
-
-                <button
-                  onClick={() => setWorkspaceTab('notes')}
-                  className={`cursor-pointer pb-2 ${workspaceTab === 'notes'
-                    ? 'border-b-2 border-accent font-bold text-text-primary'
-                    : 'text-text-secondary'
-                    }`}
-                >
-                  {t('workspaceTabs.notes')}
-                </button>
-              </div>
-              {/* 根據 workspaceTab 切換工作代辦／自由便籤。 */}
-              {workspaceTab === 'notes' ? (
-                <FreeNotes />
-              ) : (
-                <KanbanBoard
-                  tasks={tasks}
-                  workspaceDate={workspaceDate}
-                  addTask={addTask}
-                  updateTask={updateTask}
-                  updateTaskStatus={updateTaskStatus}
-                  moveTask={moveTask}
-                  deleteTask={deleteTask}
-                />
-              )}
-            </div>
-          ) : page === 'calendar' ? (
-            <Calendar
-              focusRecords={focusRecords}
-              dailyChecklistItems={dailyChecklistItems}
-              dailyChecklistDate={dailyChecklistDate}
-              dailyChecklistHistory={dailyChecklistHistory}
-              addChecklistItemForDate={addItemForDate}
-              updateChecklistItemForDate={updateItemForDate}
-              toggleChecklistItemForDate={toggleItemForDate}
-              deleteChecklistItemForDate={deleteItemForDate}
-              moveChecklistItemForDate={moveItemForDate}
-              tasks={tasks}
-              eventRecords={eventRecords}
-              addEventRecord={addEventRecord}
-              updateEventRecord={updateEventRecord}
-              deleteEventRecord={deleteEventRecord}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              dailyTitles={dailyTitles}
-              dateTimeSettings={dateTimeSettings}
-              addFocusRecord={addFocusRecord}
-              updateFocusNote={updateFocusNote}
-              deleteFocusRecord={deleteFocusRecord}
-              updateDailyTitle={updateDailyTitle}
-            />
-          ) : page === 'settings' ? (
-            <Settings
-              dateTimeSettings={dateTimeSettings}
-              onDateTimeSettingsChange={setDateTimeSettings}
-              hideStopwatch={hideStopwatch}
-              hideCountdown={hideCountdown}
-              // 隱藏計時器時，清除導航列時間。
-              onHideStopwatchChange={hidden => {
-                setHideStopwatch(hidden)
-
-                if (hidden) {
-                  setStopwatchDisplayTime(null)
+        <main
+          className={`min-h-[calc(100dvh-3rem-var(--safe-area-top,0px))] p-6 touch-pan-y ${isSwipeGestureActive ? 'select-none' : ''
+            }`}
+          onPointerDownCapture={handleSwipePointerDown}
+          onPointerMoveCapture={handleSwipePointerMove}
+          onPointerUpCapture={handleSwipePointerEnd}
+          onPointerCancelCapture={() => {
+            swipeStartRef.current = null
+            setIsSwipeGestureActive(false)
+            setIsPageTransitionEnabled(true)
+            setSwipeOffsetX(0)
+          }}
+        >
+          {/* 頁面滑動軌道 */}
+          <div
+            className="overflow-hidden transition-[height] duration-300 ease-out"
+            style={{
+              height: swipeOffsetX !== 0 || isPageTransitionEnabled
+                ? undefined
+                : activePageHeight !== null
+                  ? `${activePageHeight}px`
+                  : undefined,
+            }}
+          >
+            <div
+              className={`flex items-start ${isPageTransitionEnabled
+                ? 'transition-transform duration-300 ease-out'
+                : ''
+                }`}
+              onTransitionEnd={e => {
+                if (
+                  e.target === e.currentTarget &&
+                  e.propertyName === 'transform'
+                ) {
+                  setIsPageTransitionEnabled(false)
                 }
               }}
-              onHideCountdownChange={hidden => {
-                setHideCountdown(hidden)
-
-                if (hidden) {
-                  setCountdownDisplayTime(null)
-                }
+              style={{
+                width: `${swipePages.length * 100}%`,
+                transform: `translateX(calc(-${currentPageIndex * 100 / swipePages.length}% + ${swipeOffsetX}px))`,
               }}
-              theme={theme}
-              onThemeChange={setTheme}
-              font={font}
-              onFontChange={setFont}
-              idleFace={idleFace}
-              onIdleFaceChange={setIdleFace}
-            />
-          ) : page === 'stopwatch' ? (
-            null
-          ) : page === 'countdown' ? (
-            null
-          ) : page === 'pomodoro' ? (
-            null
-          ) : (
-            <h1 className="text-2xl font-bold">{page}</h1>
-          )}
+            >
+              {swipePages.map((targetPage, index) => {
+                const isNear = Math.abs(index - currentPageIndex) <= 1
 
-          {/* 碼表持續掛載，切換頁面時僅隱藏畫面。 */}
-          {!hideStopwatch && (
-            <div className={page === 'stopwatch' ? '' : 'hidden'}>
-              <Stopwatch
-                onDisplayTimeChange={setStopwatchDisplayTime}
-              />
+                return (
+                  <section
+                    key={targetPage}
+                    ref={targetPage === page ? activePageRef : undefined}
+                    className="shrink-0 self-start"
+                    style={{ width: `${100 / swipePages.length}%` }}
+                  >
+                    {isNear && renderPageContent(targetPage)}
+
+                    {renderTimerPage(targetPage, isNear)}
+                  </section>
+                )
+              })}
             </div>
-          )}
-
-          {/* 倒數計時持續掛載，切換頁面時僅隱藏畫面。 */}
-          {!hideCountdown && (
-            <div className={page === 'countdown' ? '' : 'hidden'}>
-              <Countdown
-                onDisplayTimeChange={setCountdownDisplayTime}
-              />
-            </div>
-          )}
-
-          {/* 番茄鐘持續掛載，切換頁面時僅隱藏畫面。 */}
-          <div className={page === 'pomodoro' ? '' : 'hidden'}>
-            <PomodoroTimer
-              onTimerDisplayInfoChange={setTimerDisplayInfo}
-              focusRecords={focusRecords}
-              tasks={tasks}
-              eventRecords={eventRecords}
-              addEventRecord={addEventRecord}
-              updateEventRecord={updateEventRecord}
-              deleteEventRecord={deleteEventRecord}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              dailyTitles={dailyTitles}
-              dateTimeSettings={dateTimeSettings}
-              addFocusRecord={addFocusRecord}
-              updateFocusNote={updateFocusNote}
-              deleteFocusRecord={deleteFocusRecord}
-              updateDailyTitle={updateDailyTitle}
-            />
           </div>
         </main>
       </div>

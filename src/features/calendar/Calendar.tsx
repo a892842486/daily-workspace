@@ -288,6 +288,7 @@ export default function Calendar({
                                 onClick={() => selectDate(date)}
                                 aria-pressed={isSelected}
                                 aria-label={dateKey}
+                                data-page-swipe
                                 className={`flex min-h-20 min-w-0 flex-col items-start border-border ${(index + 1) % 7 !== 0 ? 'border-r' : ''
                                     } ${index < totalCells - 7 ? 'border-b' : ''
                                     } p-1.5 text-left transition-colors sm:min-h-28 ${isSelected
