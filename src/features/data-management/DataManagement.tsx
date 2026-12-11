@@ -1,5 +1,6 @@
 
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
     Download,
     Upload,
@@ -178,222 +179,227 @@ export default function DataManagement() {
                 </button>
             </div>
 
-            {validation && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="import-dialog-title"
-                        className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-xl"
-                    >
-                        <h3
-                            id="import-dialog-title"
-                            className="mb-2 font-semibold"
-                        >
-                            {t('dataManagement.importTitle')}
-                        </h3>
-
-                        <p className="mb-3 text-sm text-text-secondary">
-                            {t('dataManagement.importDescription')}
-                        </p>
-
-                        <p className="mb-4 break-all text-sm text-text-secondary">
-                            {fileName}
-                        </p>
-
-                        <div className="mb-4 space-y-2 text-sm">
-                            <p>
-                                {t('dataManagement.importedKeys')}：
-                                {validation.importedKeys.length}
-                            </p>
-                            <p>
-                                {t('dataManagement.skippedKeys')}：
-                                {validation.skippedKeys.length}
-                            </p>
-                            <p>
-                                {t('dataManagement.unknownKeys')}：
-                                {validation.unknownKeys.length}
-                            </p>
-                        </div>
-
-                        <div className="mb-4 space-y-2">
-                            <button
-                                type="button"
-                                aria-pressed={importMode === 'merge'}
-                                onClick={() => setImportMode('merge')}
-                                className={`w-full rounded-lg border p-3 text-left transition-colors ${importMode === 'merge'
-                                    ? 'border-accent bg-surface-secondary'
-                                    : 'border-border'
-                                    }`}
+            {createPortal(
+                <>
+                    {validation && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                            <div
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="import-dialog-title"
+                                className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-xl"
                             >
-                                <span className="block font-medium">
-                                    {t('dataManagement.merge')}
-                                </span>
-                                <span className="mt-1 block text-sm text-text-secondary">
-                                    {t('dataManagement.mergeDescription')}
-                                </span>
-                            </button>
+                                <h3
+                                    id="import-dialog-title"
+                                    className="mb-2 font-semibold"
+                                >
+                                    {t('dataManagement.importTitle')}
+                                </h3>
 
-                            <button
-                                type="button"
-                                aria-pressed={importMode === 'replace'}
-                                onClick={() => setImportMode('replace')}
-                                className={`w-full rounded-lg border p-3 text-left transition-colors ${importMode === 'replace'
-                                    ? 'border-accent bg-surface-secondary'
-                                    : 'border-border'
-                                    }`}
-                            >
-                                <span className="block font-medium">
-                                    {t('dataManagement.replace')}
-                                </span>
-                                <span className="mt-1 block text-sm text-text-secondary">
-                                    {t('dataManagement.replaceDescription')}
-                                </span>
-                            </button>
+                                <p className="mb-3 text-sm text-text-secondary">
+                                    {t('dataManagement.importDescription')}
+                                </p>
+
+                                <p className="mb-4 break-all text-sm text-text-secondary">
+                                    {fileName}
+                                </p>
+
+                                <div className="mb-4 space-y-2 text-sm">
+                                    <p>
+                                        {t('dataManagement.importedKeys')}：
+                                        {validation.importedKeys.length}
+                                    </p>
+                                    <p>
+                                        {t('dataManagement.skippedKeys')}：
+                                        {validation.skippedKeys.length}
+                                    </p>
+                                    <p>
+                                        {t('dataManagement.unknownKeys')}：
+                                        {validation.unknownKeys.length}
+                                    </p>
+                                </div>
+
+                                <div className="mb-4 space-y-2">
+                                    <button
+                                        type="button"
+                                        aria-pressed={importMode === 'merge'}
+                                        onClick={() => setImportMode('merge')}
+                                        className={`w-full rounded-lg border p-3 text-left transition-colors ${importMode === 'merge'
+                                            ? 'border-accent bg-surface-secondary'
+                                            : 'border-border'
+                                            }`}
+                                    >
+                                        <span className="block font-medium">
+                                            {t('dataManagement.merge')}
+                                        </span>
+                                        <span className="mt-1 block text-sm text-text-secondary">
+                                            {t('dataManagement.mergeDescription')}
+                                        </span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-pressed={importMode === 'replace'}
+                                        onClick={() => setImportMode('replace')}
+                                        className={`w-full rounded-lg border p-3 text-left transition-colors ${importMode === 'replace'
+                                            ? 'border-accent bg-surface-secondary'
+                                            : 'border-border'
+                                            }`}
+                                    >
+                                        <span className="block font-medium">
+                                            {t('dataManagement.replace')}
+                                        </span>
+                                        <span className="mt-1 block text-sm text-text-secondary">
+                                            {t('dataManagement.replaceDescription')}
+                                        </span>
+                                    </button>
+                                </div>
+
+                                {importMode === 'replace' && (
+                                    <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+                                        {t('dataManagement.replaceWarning')}
+                                    </p>
+                                )}
+
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={closeImportDialog}
+                                        className="flex-1 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-secondary"
+                                    >
+                                        {t('dataManagement.cancel')}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={handleImport}
+                                        className="flex-1 rounded-lg bg-primary px-3 py-2 font-medium text-background transition-opacity hover:opacity-80"
+                                    >
+                                        {t('dataManagement.confirmImport')}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
+                    )}
 
-                        {importMode === 'replace' && (
-                            <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
-                                {t('dataManagement.replaceWarning')}
-                            </p>
-                        )}
-
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={closeImportDialog}
-                                className="flex-1 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-secondary"
+                    {showClearDialog && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                            <div
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="clear-dialog-title"
+                                className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-xl"
                             >
-                                {t('dataManagement.cancel')}
-                            </button>
+                                <div className="mb-3 flex items-center gap-2 text-red-500">
+                                    <Trash2 size={22} />
+                                    <h3
+                                        id="clear-dialog-title"
+                                        className="font-semibold"
+                                    >
+                                        {t('dataManagement.clearTitle')}
+                                    </h3>
+                                </div>
 
-                            <button
-                                type="button"
-                                onClick={handleImport}
-                                className="flex-1 rounded-lg bg-primary px-3 py-2 font-medium text-background transition-opacity hover:opacity-80"
+                                <p className="mb-5 text-sm leading-relaxed text-text-secondary">
+                                    {t('dataManagement.clearDescription')}
+                                </p>
+
+                                <label className="mb-2 block text-sm font-medium">
+                                    {t('dataManagement.clearInputLabel')}
+                                </label>
+
+                                <input
+                                    type="text"
+                                    value={deleteConfirmation}
+                                    onChange={event => {
+                                        setDeleteConfirmation(event.target.value)
+                                        setClearError(false)
+                                    }}
+                                    placeholder="DELETE"
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    className="mb-4 w-full rounded-lg border border-border bg-background px-3 py-2 text-text-primary outline-none focus:border-red-500"
+                                />
+
+                                {clearError && (
+                                    <p className="mb-4 text-sm text-red-500">
+                                        {t('dataManagement.clearFailed')}
+                                    </p>
+                                )}
+
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={closeClearDialog}
+                                        className="flex-1 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-secondary"
+                                    >
+                                        {t('dataManagement.cancel')}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        disabled={deleteConfirmation !== 'DELETE'}
+                                        onClick={handleClear}
+                                        className="flex-1 rounded-lg bg-red-500 px-3 py-2 font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30"
+                                    >
+                                        {t('dataManagement.clearConfirm')}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {importSuccess && (
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+                            <div
+                                role="status"
+                                aria-live="polite"
+                                className="w-full max-w-sm rounded-2xl border border-border bg-surface p-7 text-center shadow-2xl animate-in fade-in zoom-in duration-300"
                             >
-                                {t('dataManagement.confirmImport')}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                                <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-success/10">
+                                    <CheckCircle2
+                                        size={36}
+                                        className="text-success"
+                                    />
+                                </div>
 
-            {showClearDialog && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="clear-dialog-title"
-                        className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-xl"
-                    >
-                        <div className="mb-3 flex items-center gap-2 text-red-500">
-                            <Trash2 size={22} />
-                            <h3
-                                id="clear-dialog-title"
-                                className="font-semibold"
+                                <h3 className="mb-2 text-lg font-semibold">
+                                    {t('dataManagement.importSuccess')}
+                                </h3>
+
+                                <p className="text-sm leading-relaxed text-text-secondary">
+                                    {t('dataManagement.importSuccessDescription')}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {clearSuccess && (
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+                            <div
+                                role="status"
+                                aria-live="polite"
+                                className="w-full max-w-sm rounded-2xl border border-border bg-surface p-7 text-center shadow-2xl animate-in fade-in zoom-in duration-300"
                             >
-                                {t('dataManagement.clearTitle')}
-                            </h3>
+                                <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-success/10">
+                                    <CheckCircle2
+                                        size={36}
+                                        className="text-success"
+                                    />
+                                </div>
+
+                                <h3 className="mb-2 text-lg font-semibold">
+                                    {t('dataManagement.clearSuccessTitle')}
+                                </h3>
+
+                                <p className="text-sm leading-relaxed text-text-secondary">
+                                    {t('dataManagement.clearSuccessDescription')}
+                                </p>
+                            </div>
                         </div>
-
-                        <p className="mb-5 text-sm leading-relaxed text-text-secondary">
-                            {t('dataManagement.clearDescription')}
-                        </p>
-
-                        <label className="mb-2 block text-sm font-medium">
-                            {t('dataManagement.clearInputLabel')}
-                        </label>
-
-                        <input
-                            type="text"
-                            value={deleteConfirmation}
-                            onChange={event => {
-                                setDeleteConfirmation(event.target.value)
-                                setClearError(false)
-                            }}
-                            placeholder="DELETE"
-                            autoComplete="off"
-                            spellCheck={false}
-                            className="mb-4 w-full rounded-lg border border-border bg-background px-3 py-2 text-text-primary outline-none focus:border-red-500"
-                        />
-
-                        {clearError && (
-                            <p className="mb-4 text-sm text-red-500">
-                                {t('dataManagement.clearFailed')}
-                            </p>
-                        )}
-
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={closeClearDialog}
-                                className="flex-1 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-secondary"
-                            >
-                                {t('dataManagement.cancel')}
-                            </button>
-
-                            <button
-                                type="button"
-                                disabled={deleteConfirmation !== 'DELETE'}
-                                onClick={handleClear}
-                                className="flex-1 rounded-lg bg-red-500 px-3 py-2 font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30"
-                            >
-                                {t('dataManagement.clearConfirm')}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {importSuccess && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className="w-full max-w-sm rounded-2xl border border-border bg-surface p-7 text-center shadow-2xl animate-in fade-in zoom-in duration-300"
-                    >
-                        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-success/10">
-                            <CheckCircle2
-                                size={36}
-                                className="text-success"
-                            />
-                        </div>
-
-                        <h3 className="mb-2 text-lg font-semibold">
-                            {t('dataManagement.importSuccess')}
-                        </h3>
-
-                        <p className="text-sm leading-relaxed text-text-secondary">
-                            {t('dataManagement.importSuccessDescription')}
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            {clearSuccess && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className="w-full max-w-sm rounded-2xl border border-border bg-surface p-7 text-center shadow-2xl animate-in fade-in zoom-in duration-300"
-                    >
-                        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-success/10">
-                            <CheckCircle2
-                                size={36}
-                                className="text-success"
-                            />
-                        </div>
-
-                        <h3 className="mb-2 text-lg font-semibold">
-                            {t('dataManagement.clearSuccessTitle')}
-                        </h3>
-
-                        <p className="text-sm leading-relaxed text-text-secondary">
-                            {t('dataManagement.clearSuccessDescription')}
-                        </p>
-                    </div>
-                </div>
+                    )}
+                </>,
+                document.body
             )}
         </div>
     )

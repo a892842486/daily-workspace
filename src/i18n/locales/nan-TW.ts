@@ -66,9 +66,9 @@ const nanTW = {
             gensenRounded: '源泉圓體',
             iansui: '芫荽',
             jasonHandwriting1: '清松手寫體 1',
-            jasonHandwriting6: '清松手寫體 6',
-            jasonHandwriting7: '清松手寫體 7',
-            chenyuLuoyan: '辰宇落雁體',
+            KurewaGothicCjkTc: '苦累娃圓體',
+            MarukoGothicCJKtc: '馬路口圓體',
+            TaiwanPearl: '台灣圓體',
         },
 
         dailyReset: {

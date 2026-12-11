@@ -66,9 +66,9 @@ type Font =
   | 'iansui'
   | 'gensen-rounded'
   | 'jason-handwriting-1'
-  | 'jason-handwriting-6'
-  | 'jason-handwriting-7'
-  | 'chenyu-luoyan'
+  | 'Kurewa'
+  | 'Maruko'
+  | 'TaiwanPearl'
 
 const FONT_KEY = 'workspaceFont'
 
@@ -152,12 +152,12 @@ const fontFamilies: Record<Font, string> = {
   'noto-sans': '"Noto Sans TC", sans-serif',
   'noto-serif': '"Noto Serif TC", serif',
   'open-huninn': '"Open Huninn", sans-serif',
-  iansui: '"Iansui", sans-serif',
+  'iansui': '"Iansui", sans-serif',
   'gensen-rounded': '"GenSenRounded", sans-serif',
   'jason-handwriting-1': '"JasonHandwriting1", sans-serif',
-  'jason-handwriting-6': '"JasonHandwriting6", sans-serif',
-  'jason-handwriting-7': '"JasonHandwriting7", sans-serif',
-  'chenyu-luoyan': '"ChenYuLuoyan", sans-serif',
+  'Kurewa': '"Kurewa", sans-serif',
+  'Maruko': '"Maruko", sans-serif',
+  'TaiwanPearl': '"TaiwanPearl", sans-serif',
 }
 
 function App() {
@@ -505,9 +505,9 @@ function App() {
       saved === 'iansui' ||
       saved === 'gensen-rounded' ||
       saved === 'jason-handwriting-1' ||
-      saved === 'jason-handwriting-6' ||
-      saved === 'jason-handwriting-7' ||
-      saved === 'chenyu-luoyan'
+      saved === 'Kurewa' ||
+      saved === 'Maruko' ||
+      saved === 'TaiwanPearl'
     ) {
       return saved
     }
@@ -942,7 +942,9 @@ function App() {
                       setDraggedItemId(null)
                       setDragOverItemId(null)
                     }}
-                    className={`relative z-10 rounded-lg transition-colors ${page === item ? '[&>button]:text-accent' : ''
+                    className={`relative z-10 rounded-lg transition-colors ${page === item
+                      ? '[&>button]:text-accent'
+                      : '[&>button]:text-text-secondary'}
                       } ${draggedItemId === item ? 'opacity-50' : ''
                       } ${dragOverItemId === item
                         ? 'bg-surface-secondary ring-2 ring-accent'

@@ -66,9 +66,9 @@ const fr = {
             gensenRounded: 'GenSenRounded',
             iansui: 'Iansui',
             jasonHandwriting1: 'Jason Handwriting 1',
-            jasonHandwriting6: 'Jason Handwriting 6',
-            jasonHandwriting7: 'Jason Handwriting 7',
-            chenyuLuoyan: 'ChenYu LuoYan',
+            KurewaGothicCjkTc: 'Kurewa',
+            MarukoGothicCJKtc: 'Maruko',
+            TaiwanPearl: 'TaiwanPearl',
         },
 
         dailyReset: {

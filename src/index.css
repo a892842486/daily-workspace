@@ -37,18 +37,18 @@
 }
 
 @font-face {
-  font-family: "JasonHandwriting6";
-  src: url("/fonts/jason-handwriting/JasonHandwriting6.ttf") format("truetype");
+  font-family: "Kurewa";
+  src: url("/fonts/Kurewa/KurewaGothicCjkTc-Regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "JasonHandwriting7";
-  src: url("/fonts/jason-handwriting/JasonHandwriting7.ttf") format("truetype");
+  font-family: "Maruko";
+  src: url("/fonts/Maruko/MarukoGothicCJKtc-Regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "ChenYuLuoyan";
-  src: url("/fonts/chenyuluoyan/ChenYuluoyan-Thin-Monospaced.ttf") format("truetype");
+  font-family: "TaiwanPearl";
+  src: url("/fonts/TaiwanPearl/TaiwanPearl-Regular.ttf") format("truetype");
 }
 
 /* 1. 燒仙草 */

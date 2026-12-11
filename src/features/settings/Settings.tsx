@@ -55,9 +55,9 @@ type Font =
   | 'iansui'
   | 'gensen-rounded'
   | 'jason-handwriting-1'
-  | 'jason-handwriting-6'
-  | 'jason-handwriting-7'
-  | 'chenyu-luoyan'
+  | 'Kurewa'
+  | 'Maruko'
+  | 'TaiwanPearl'
 
 type Props = {
   dateTimeSettings: DateTimePreferences
@@ -134,19 +134,19 @@ const fonts: { id: Font; nameKey: FontNameKey; family: string }[] = [
     family: '"JasonHandwriting1", sans-serif',
   },
   {
-    id: 'jason-handwriting-6',
-    nameKey: 'jasonHandwriting6',
-    family: '"JasonHandwriting6", sans-serif',
+    id: 'Kurewa',
+    nameKey: 'KurewaGothicCjkTc',
+    family: '"Kurewa", sans-serif',
   },
   {
-    id: 'jason-handwriting-7',
-    nameKey: 'jasonHandwriting7',
-    family: '"JasonHandwriting7", sans-serif',
+    id: 'Maruko',
+    nameKey: 'MarukoGothicCJKtc',
+    family: '"Maruko", sans-serif',
   },
   {
-    id: 'chenyu-luoyan',
-    nameKey: 'chenyuLuoyan',
-    family: '"ChenYuLuoyan", sans-serif',
+    id: 'TaiwanPearl',
+    nameKey: 'TaiwanPearl',
+    family: '"TaiwanPearl", sans-serif',
   },
 ]
 
