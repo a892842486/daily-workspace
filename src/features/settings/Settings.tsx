@@ -299,6 +299,7 @@ export default function Settings({
                 key={id}
                 type="button"
                 title={t(`settings.themes.${nameKey}`)}
+                data-page-swipe
                 aria-label={t(`settings.themes.${nameKey}`)}
                 aria-pressed={theme === id}
                 onClick={() => onThemeChange(id)}
@@ -340,6 +341,7 @@ export default function Settings({
                   key={id}
                   type="button"
                   aria-pressed={font === id}
+                  data-page-swipe
                   onClick={() => onFontChange(id)}
                   className={`rounded-lg border p-3 text-left transition-all ${font === id
                     ? 'border-accent ring-2 ring-accent'
@@ -371,6 +373,7 @@ export default function Settings({
                   key={face}
                   type="button"
                   aria-pressed={idleFace === face}
+                  data-page-swipe
                   onClick={() => onIdleFaceChange(face)}
                   className={`rounded-lg border p-3 text-center transition-all ${idleFace === face
                     ? 'border-accent ring-2 ring-accent'

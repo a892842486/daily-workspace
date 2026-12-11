@@ -3,6 +3,7 @@ type Props = {
     label: string
     displayTime: string
     isRunning: boolean
+    isActive: boolean
     onClick: () => void
 }
 
@@ -11,6 +12,7 @@ export default function GlobalTimer({
     label,
     displayTime,
     isRunning,
+    isActive,
     onClick,
 }: Props) {
     return (
@@ -23,9 +25,11 @@ export default function GlobalTimer({
             <span>{label}</span>
 
             {/* 根據計時器狀態顯示文字顏色。 */}
-            <span className={`min-w-[2ch] text-center font-medium ${displayTime.startsWith('+') || isRunning
-                    ? 'text-text-primary'
-                    : 'text-text-secondary'
+            <span className={`min-w-[2ch] text-center font-medium ${isActive
+                    ? 'text-accent'
+                    : displayTime.startsWith('+') || isRunning
+                        ? 'text-text-primary'
+                        : 'text-text-secondary'
                 }`}>
                 {displayTime}
             </span>
