@@ -42,6 +42,7 @@ export default function NoteCard({
       draggable
       onDragStart={e => {
         onDragStart(note.id)
+        e.dataTransfer.setData('text/plain', note.id)
         e.dataTransfer.effectAllowed = 'move'
       }}
       onDragOver={e => {
