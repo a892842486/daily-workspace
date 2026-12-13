@@ -9,10 +9,6 @@
 
 使用 JavaScript、React 開發，並透過 Tauri 封裝桌面與行動應用程式。
 
-<p align="center">
-&#x20; <img src="screenshots/pomodoro.webp" alt="日常手帖番茄鐘畫面" width="900">
-</p>
-
 ---
 
 ## 下載與使用
@@ -55,11 +51,8 @@
 - **自由便籤**：隨手記錄想法與備忘事項。
 
 <p align="center">
-&#x20; <img src="screenshots/workspace.webp" alt="每日打卡與 Kanban 任務看板" width="900">
-</p>
-
-<p align="center">
-&#x20; <img src="screenshots/free-notes.webp" alt="自由便籤" width="900">
+&#x20; <img src="screenshots/workspace.webp" alt="每日打卡與 Kanban 任務看板" width="49%">
+&#x20; <img src="screenshots/free-notes.webp" alt="自由便籤" width="49%">
 </p>
 
 ### 03. 行事曆與歷史紀錄
@@ -70,10 +63,8 @@
 - **編輯紀錄**：可以編輯過去的活動與工作紀錄。
 
 <p align="center">
-&#x20; <img src="screenshots/calendar.webp" alt="行事曆與每日紀錄" width="900">
-</p>
-<p align="center">
-&#x20; <img src="screenshots/record.webp" alt="當日紀錄" width="900">
+&#x20; <img src="screenshots/calendar.webp" alt="行事曆與每日紀錄" width="49%">
+&#x20; <img src="screenshots/record.webp" alt="當日紀錄" width="49%">
 </p>
 
 
@@ -91,3 +82,5 @@
 ### 05. 資料管理
 
 提供個人資料管理與備份功能，方便保存及管理工作空間中的資料。
+
+<p align="center">   <img src="screenshots/backup.webp" alt="個人化設定與主題選擇" width="900"> </p>
