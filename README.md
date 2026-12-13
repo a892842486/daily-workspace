@@ -9,18 +9,24 @@
 
 使用 JavaScript、React 開發，並透過 Tauri 封裝桌面與行動應用程式。
 
-<p align="center">
-  <img src="docs/screenshots/pomodoro.webp" alt="日常手帖番茄鐘畫面" width="900">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/pomodoro.webp" alt="日常手帖番茄鐘畫面" width="900">
+\</p>
 
 ---
 
 ## 下載與使用
 
-Web版 https://a892842486.github.io/daily-workspace/
- Windows [下載 Windows x64 (.exe)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_windows_x64.exe) 
- macOS [下載 macOS (.dmg)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_mac.dmg) 
- Android [下載 Android ARM64 (.apk)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_android_arm64.apk) 
+最新版本：**v1.1.0**
+
+| 平台      | 下載連結                                                                                                                       |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Web     | [立即使用](https://a892842486.github.io/daily-workspace/)                                                                      |
+| Windows | [下載 Windows x64 (.exe)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_windows_x64.exe)     |
+| macOS   | [下載 macOS (.dmg)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_mac.dmg)                   |
+| Android | [下載 Android ARM64 (.apk)](https://github.com/a892842486/daily-workspace/releases/download/v1.1.0/v1.1.0_android_arm64.apk) |
+
+[查看所有版本與更新紀錄](https://github.com/a892842486/daily-workspace/releases)
 
 ---
 
@@ -33,14 +39,14 @@ Web版 https://a892842486.github.io/daily-workspace/
 - **倒數計時**：設定自訂倒數時間。
 - **碼表**：記錄活動所花費的時間。
 
-<p align="center">
-  <img src="docs/screenshots/pomodoro.webp" alt="番茄鐘" width="900">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/pomodoro.webp" alt="番茄鐘" width="900">
+\</p>
 
-<p align="center">
-  <img src="docs/screenshots/countdown.webp" alt="倒數計時" width="49%">
-  <img src="docs/screenshots/stopwatch.webp" alt="碼表" width="49%">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/countdown.webp" alt="倒數計時" width="49%">
+&#x20; \<img src="screenshots/stopwatch.webp" alt="碼表" width="49%">
+\</p>
 
 ### 02. 每日規劃與任務管理
 
@@ -48,13 +54,13 @@ Web版 https://a892842486.github.io/daily-workspace/
 - **Kanban 看板**：以待辦、進行中、完成整理任務。
 - **自由便籤**：隨手記錄想法與備忘事項。
 
-<p align="center">
-  <img src="docs/screenshots/workspace.webp" alt="每日打卡與 Kanban 任務看板" width="900">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/workspace.webp" alt="每日打卡與 Kanban 任務看板" width="900">
+\</p>
 
-<p align="center">
-  <img src="docs/screenshots/free-notes.webp" alt="自由便籤" width="900">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/free-notes.webp" alt="自由便籤" width="900">
+\</p>
 
 ### 03. 行事曆與歷史紀錄
 
@@ -63,9 +69,9 @@ Web版 https://a892842486.github.io/daily-workspace/
 - **每日進度**：結合打卡與活動紀錄，回顧每天的成果。
 - **事件紀錄與工作歷史**：整理過去的活動與工作紀錄。
 
-<p align="center">
-  <img src="docs/screenshots/calendar.webp" alt="行事曆與每日紀錄" width="900">
-</p>
+\<p align="center">
+&#x20; \<img src="screenshots/calendar.webp" alt="行事曆與每日紀錄" width="900">
+\</p>
 
 ### 04. 個人化工作環境
 
@@ -76,9 +82,7 @@ Web版 https://a892842486.github.io/daily-workspace/
 - **日期與時間設定**：調整日期、時間顯示方式與每日重置時間。
 - **導覽列自訂**：依照使用習慣安排功能順序。
 
-<p align="center">
-  <img src="docs/screenshots/settings.webp" alt="個人化設定與主題選擇" width="900">
-</p>
+\<p align="center">   \<img src="screenshots/settings.webp" alt="個人化設定與主題選擇" width="900"> \</p>
 
 ### 05. 資料管理
 
